@@ -25,3 +25,8 @@ t.html
 # everything unused by the site now lives here; it stays on the Mac
 # (this folder holds the old _web-originals originals, among other things)
 _archive/
+
+# local backups, archived sections and store notes (stay on the Mac)
+_backup-*/
+_archived-music-section/
+_payhip-store/

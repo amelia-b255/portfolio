@@ -9,8 +9,8 @@
      Safari uses the page background and a cream band sits above the banner.
      Kept in sync with the banner colour when the theme is toggled. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="redesign-shared.css?v=77">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="redesign-shared.css?v=122">
 <script>
 /* Theme carries across page navigation, but a refresh resets to light.
    Runs before first paint so there is no flash of the wrong mode. */
@@ -67,7 +67,7 @@
     <img src="shared/lightbulb-dark.webp" class="lb lb-dark" alt="">
   </button>
   <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
-  <ul><li><a href="index.html#work">work <span class="up">↗</span></a></li><li><a href="index.html#about">about <span class="up">↗</span></a></li><li><a href="index.html#contact">contact <span class="up">↗</span></a></li><li><a href="shop.html">shop <span class="up">↗</span></a></li><li><a href="music.html">music <span class="up">↗</span></a></li><li><a href="design-cv.html">design cv <span class="up">↗</span></a></li></ul>
+  <ul><li><a href="index.html#work">work <span class="up">↗</span></a></li><li><a href="index.html#about">about <span class="up">↗</span></a></li><li><a href="index.html#contact">contact <span class="up">↗</span></a></li><li><a href="shop.html">shop <span class="up">↗</span></a></li><li><a href="design-cv.html">design CV <span class="up">↗</span></a></li></ul>
 </nav>
 </header>
 
@@ -80,7 +80,7 @@
 </header>
 
 <main>
-<section class="sec"><div class="secnum">( 01 )</div><h2>About The Project</h2><p class="subnote rise" style="letter-spacing:0.22em;text-transform:uppercase;color:var(--accent);margin-top:5vh">Capturing Canberra</p><div class="prose rise"><p>In 2023, I participated in the Canberra Museum and Gallery Art Prize for Secondary Students, exploring the theme "Capturing Canberra" through digital photography. The prize was inspired by CMAG's exhibition of Canberra photojournalism.</p><p>My winning photograph, "Bike Reflections", captured a moment showing Canberra's urban reflections and symmetry, highlighting beauty in everyday life.</p><p>As a Year 10 student at Lyneham High, I was honoured to receive first prize in the Year 7–10 category. My work was displayed alongside 108 entries from 17 schools in the "Capturing Canberra" exhibition.</p></div></section>
+<section class="sec"><div class="secnum">( 01 )</div><h2>About The Project</h2><p class="subnote rise" style="letter-spacing:0.22em;text-transform:uppercase;color:var(--accent);margin-top:5vh;font-family:'Inter',system-ui,sans-serif">Capturing Canberra</p><div class="prose rise"><p>In 2023, I participated in the Canberra Museum and Gallery Art Prize for Secondary Students, exploring the theme "Capturing Canberra" through digital photography. The prize was inspired by CMAG's exhibition of Canberra photojournalism.</p><p>My winning photograph, "Bike Reflections", captured a moment showing Canberra's urban reflections and symmetry, highlighting beauty in everyday life.</p><p>As a Year 10 student at Lyneham High, I was honoured to receive first prize in the Year 7–10 category. My work was displayed alongside 108 entries from 17 schools in the "Capturing Canberra" exhibition.</p></div></section>
 
 <section class="sec"><div class="secnum">( 02 )</div><h2>Award-Winning Work</h2><p class="subnote rise">2023</p><figure class="feature w560 rise"><img loading="lazy" decoding="async" src="shared/photo.webp" alt="Bike Reflections - Award Winning Photo"><figcaption><b>&quot;Bike Reflections&quot;</b></figcaption></figure><p class="subnote rise">First Place Winner — CMAG Secondary School Art Prize 2023 (Years 7–10). Capturing light, reflection, and Canberra&#x27;s unique atmosphere through an everyday moment.</p><div class="linkrow rise"><a href="https://citynews.com.au/2023/amelias-reflective-photo-wins-the-prize/" target="_blank" rel="noopener"><span class="ic ic-web"></span>City News Article <span class="arw">↗</span></a><a href="https://www.instagram.com/p/CxSYCCyvnIs/?img_index=1" target="_blank" rel="noopener"><span class="ic ic-ig"></span>CMAG Instagram Post <span class="arw">↗</span></a></div></section>
 
@@ -106,13 +106,14 @@
   <p class="lb-cap"></p>
 </div>
 
-<script src="redesign-shared.js?v=78"></script>
-<script src="shared/vine-engine.js?v=1"></script>
+<script src="redesign-shared.js?v=84"></script>
+<script src="shared/vine-engine.js?v=8"></script>
 <script>[].forEach.call(document.querySelectorAll('.page-hero .herovine'),function(cv){ window.growVine(cv); });</script>
 <!-- the homepage's typing section titles, same script -->
 <script src="shared/typewriter-redesign.js?v=1"></script>
 <script>window.TRAIL_RGB=getComputedStyle(document.documentElement).getPropertyValue('--trail').trim()||'194,56,28';</script>
 <script src="shared/cursor-trail.js?v=5"></script>
-<script src="shared/about-site.js?v=12"></script>
+<script src="shared/about-site.js?v=16"></script>
+<script src="shared/scroll-drift.js?v=2"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
      Safari uses the page background and a cream band sits above the banner.
      Kept in sync with the banner colour when the theme is toggled. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script>
 /* Theme carries across page navigation, but a refresh resets to light.
    Runs before first paint so there is no flash of the wrong mode. */
@@ -50,14 +50,15 @@
 <style>
 @font-face { font-family: 'Birds of Paradise'; src: url('fonts/BirdsOfParadise.ttf') format('truetype'); }
 @font-face { font-family: 'Cavalhatriz'; src: url('fonts/Cavalhatriz.ttf') format('truetype'); }
+@font-face { font-family: 'ZT Bros Oskon 90s'; src: url('fonts/ZTBrosOskon90s-Regular.otf') format('opentype'); font-display: swap; }
 :root{
-  --cream:#e9e4d6;
-  --cream-2:#e0dbcb;
+  --cream:#fbfaf7;
+  --cream-2:#f2f0ea;
   --ink:#221c15;
   --red:#c2381c;
   --red-deep:#8e2110;
   --hair:rgba(34,28,21,0.35);
-  --paper-lift:#f2eddd;
+  --paper-lift:#ffffff;
   --red-rgb:194,56,28; --red-deep-rgb:142,33,16; --ink-rgb:34,28,21;
   --on-accent:#f2d5c4; --on-accent-hi:#ffcdb3;
   /* small-text accent: identical to --red in light mode */
@@ -68,7 +69,7 @@
   --img-filter:none;
   --vine:#c2381c; --vine2:#a02c15; --vine3:#8e2110;
   --trail:194,56,28;
-  --grain:multiply; --grain-op:0.10;
+  --grain:multiply; --grain-op:0.045;
 }
 /* dark mode — same palette inverted onto a warm near-black ground */
 html.dark{
@@ -182,7 +183,7 @@ body::after{
   background:linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
   color:var(--on-accent);
   border-bottom:1px solid rgba(80,16,6,0.55);
-  font-size:10px;letter-spacing:0.14em;text-transform:uppercase;
+  font-size:10px;letter-spacing:0.14em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;
   overflow:hidden;white-space:nowrap;
   padding:7px 0;
 }
@@ -256,7 +257,7 @@ main{
   background:radial-gradient(46% 34% at 22% 26%, rgba(var(--red-rgb),0.10) 0%, rgba(var(--red-rgb),0) 72%);
 }
 .kicker{
-  font-size:10px;letter-spacing:0.22em;text-transform:uppercase;
+  font-size:10px;letter-spacing:0.22em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;
   margin-bottom:1.6vh;
   min-height:1.4em;
 }
@@ -285,6 +286,14 @@ h1{
 h1 .dot{color:var(--ink);}
 h1 .hl{display:inline-block;transition:transform 0.3s cubic-bezier(0.22,1,0.36,1);}
 h1 .hl:hover{transform:translateY(-7px) rotate(-2deg);}
+/* each letter carries the name's textured fill itself. With the fill only on
+   the h1 (clipped to its text), Chrome drops a letter out of the clip the
+   moment it is transformed — so a hovered letter vanished instead of lifting. */
+h1 .hl{
+  background:inherit;background-blend-mode:inherit;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;
+}
 @keyframes nameIn{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
 h1.name-anim{animation:nameIn 0.9s cubic-bezier(0.22,1,0.36,1) both;}
 /* the per-letter lift is a pointer effect — on a touch screen a tap leaves one
@@ -300,28 +309,17 @@ html.touch h1 .hl:hover{transform:none;}
 h1.f-outline{color:transparent;background:none;-webkit-text-stroke:2px var(--accent);}
 h1.f-outline .dot{color:transparent;-webkit-text-stroke:2px var(--ink);}
 h1.f-script{
-  font-family:'Birds of Paradise',cursive;
-  font-size:clamp(38px,6.5vw,104px);
-  letter-spacing:0.01em;
-  line-height:1.06;
-  /* italic overhang needs room on every side or the strokes get shaved */
-  padding:0.10em 0.16em 0.12em 0.14em;
-  margin-left:-10px;
-  overflow:visible;
-  /* gradient #2: script font carries a red→deep-red ink gradient */
-  background:linear-gradient(120deg,var(--accent) 20%,var(--accent-deep) 85%);
-  -webkit-background-clip:text;background-clip:text;
-  color:transparent;
+  /* third name style: ZT Bros Oskon 90s, a tall condensed serif (was the
+     Birds of Paradise script). Only the face, size and spacing change — it
+     keeps the concrete texture, the ink dot and the per-letter hover lift of
+     the other styles. */
+  font-family:'ZT Bros Oskon 90s','Times New Roman',serif;font-weight:400;
+  font-size:clamp(60px,11vw,168px);
+  letter-spacing:0;
+  line-height:0.86;
 }
-h1.f-script .dot{color:transparent;}
-/* cursive keeps the swap-in transition, but no PER-LETTER hover animation —
-   the inline-block spans break the joined script face apart, so letters flow
-   inline here. Instead the whole word reacts: the ink washes across the
-   gradient and the name gives a gentle calligraphic tilt. */
-h1.f-script .hl{display:inline !important;transform:none !important;transition:none !important;}
-/* no hover animation on the cursive — it keeps only the swap-in transition */
 h1.f-mono{
-  font-family:'Space Mono',monospace;font-weight:700;
+  font-family:'Space Mono',ui-monospace,monospace;font-weight:700;
   font-size:clamp(44px,7.6vw,124px);
   letter-spacing:-0.06em;
 }
@@ -364,7 +362,7 @@ h1.f-mono{
   padding:12px 2px 10px;
   border-bottom:1px solid var(--hair);
   color:var(--ink);text-decoration:none;
-  font-size:12px;letter-spacing:0.20em;text-transform:uppercase;
+  font-size:12px;letter-spacing:0.20em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;
 }
 .index-list a .arw{color:var(--accent);transition:transform 0.25s ease;}
 .index-list a:hover .arw{transform:translate(3px,-3px);}
@@ -421,10 +419,10 @@ h1.f-mono{
   content:'';position:absolute;inset:-14% -18%;z-index:-1;
   background:radial-gradient(60% 55% at 50% 45%, rgba(var(--red-rgb),0.16) 0%, rgba(var(--red-rgb),0) 70%);
 }
-.artwork img{width:100%;display:block;filter:saturate(1.02) var(--img-filter);border-radius:6px;}
+.artwork img{width:100%;display:block;filter:saturate(1.02) var(--img-filter);border-radius:0;}
 .artwork figcaption{
   margin-top:8px;
-  font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;
+  font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;
   display:flex;justify-content:space-between;gap:10px;
 }
 .artwork figcaption span{color:var(--accent);}
@@ -477,7 +475,7 @@ html.dark .b-light{display:none !important;}
   font-size:10.5px;letter-spacing:0.06em;
   text-align:left;
 }
-.band-caption b{display:block;letter-spacing:0.22em;text-transform:uppercase;color:#f2c9b6;font-weight:400;margin-bottom:6px;}
+.band-caption b{display:block;letter-spacing:0.22em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;color:#f2c9b6;font-weight:400;margin-bottom:6px;}
 
 /* ── lower sections: works / about / contact ─────────── */
 /* cover-style orchid vines flanking the about / contact content */
@@ -540,7 +538,7 @@ section h2::after{
 .works-grid .card.c-fonts{grid-column:3 / span 2;}
 .card{
   position:relative;display:block;overflow:hidden;
-  border:none;border-radius:6px;
+  border:none;border-radius:0;
   text-decoration:none;background:var(--cream-2);
 }
 .card img{
@@ -570,13 +568,14 @@ section h2::after{
 .card:hover .cardov{opacity:1;}
 .cardov .tc{display:inline-block;width:0.55em;color:#ffcdb3;animation:blink 0.8s steps(1) infinite;}
 .cardov h3{
-  font-family:'Space Mono',monospace;font-weight:700;
+  /* the overlay title keeps the typewriter face, as in the original */
+  font-family:'Space Mono',ui-monospace,monospace;font-weight:700;
   font-size:14px;letter-spacing:0.18em;text-transform:uppercase;
   margin:0 0 2px;
   transform:translateY(12px);transition:transform 0.5s cubic-bezier(0.22,1,0.36,1);
 }
 .cardov .yr{
-  font-family:'Space Mono',monospace;font-weight:700;
+  font-family:'Space Mono',ui-monospace,monospace;font-weight:700;
   font-size:11.5px;letter-spacing:0.16em;color:#ffcdb3;
   margin:0 0 8px;
   transform:translateY(12px);transition:transform 0.55s cubic-bezier(0.22,1,0.36,1);
@@ -609,7 +608,7 @@ section h2::after{
   color:var(--ink);text-decoration:none;
 }
 .affil-item b{
-  display:block;font-weight:400;text-transform:uppercase;letter-spacing:0.16em;
+  display:block;font-weight:400;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;letter-spacing:0.16em;
   font-size:10.5px;color:var(--accent);margin-bottom:3px;
 }
 .affil-item .arw{transition:transform 0.25s ease;display:inline-block;}
@@ -619,7 +618,7 @@ section h2::after{
   margin-top:22px;padding-top:14px;border-top:1px solid var(--hair);
   font-size:11px;letter-spacing:0.14em;text-transform:lowercase;text-align:left;
 }
-.about-cols .tools b{color:var(--accent);font-weight:400;text-transform:uppercase;letter-spacing:0.24em;font-size:10px;}
+.about-cols .tools b{color:var(--accent);font-weight:400;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;letter-spacing:0.24em;font-size:10px;}
 .about-photo{
   border:1px solid var(--hair);
   padding:8px;background:var(--paper-lift);
@@ -636,7 +635,7 @@ section h2::after{
   display:flex;justify-content:space-between;align-items:baseline;
   padding:9px 2px 7px;border-bottom:1px solid var(--hair);
   color:var(--ink);text-decoration:none;
-  font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;
+  font-size:10.5px;letter-spacing:0.16em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;
 }
 .awards span{color:var(--accent);}
 
@@ -647,14 +646,14 @@ section h2::after{
 }
 .contact-form label{
   display:flex;flex-direction:column;gap:7px;
-  font-size:10px;letter-spacing:0.24em;text-transform:uppercase;color:var(--accent);
+  font-size:10px;letter-spacing:0.24em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;color:var(--accent);
 }
 .contact-form input,.contact-form textarea{
   font-family:'Space Mono',ui-monospace,monospace;
   font-size:13px;color:var(--ink);
   background:color-mix(in srgb, var(--ink) 5%, transparent);
   border:1px solid var(--hair);
-  border-radius:6px;
+  border-radius:0;
   padding:10px 12px;
   outline:none;
   transition:border-color 0.3s ease,background 0.3s ease;
@@ -664,7 +663,7 @@ section h2::after{
   border-color:var(--accent);
   background:rgba(var(--red-rgb),0.05);
 }
-.contact-form .cta{align-self:center;margin-top:8px;cursor:pointer;font-family:'Space Mono',monospace;}
+.contact-form .cta{align-self:center;margin-top:8px;cursor:pointer;font-family:'Space Mono',ui-monospace,monospace;}
 
 /* her hand-drawn icons, recoloured through a mask so the red is exact */
 .ic{
@@ -692,7 +691,7 @@ section h2::after{
   color:var(--ink);text-decoration:none;
   font-size:11px;letter-spacing:0.18em;text-transform:lowercase;
 }
-.contact-list a b{font-weight:400;text-transform:uppercase;font-size:10px;color:var(--accent);letter-spacing:0.24em;}
+.contact-list a b{font-weight:400;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;font-size:10px;color:var(--accent);letter-spacing:0.24em;}
 .contact-list a .arw{color:var(--accent);transition:transform 0.25s ease;}
 .contact-list a:hover .arw{transform:translate(3px,-3px);}
 .contact-list a:hover{color:var(--accent);}
@@ -712,8 +711,8 @@ section h2::after{
 .bcards img{
   position:absolute;
   width:74%;height:auto;
-  border-radius:7px;
-  box-shadow:0 16px 40px rgba(0,0,0,0.26);
+  border-radius:0;
+  box-shadow:0 16px 40px rgba(84,33,7,0.26);
   cursor:zoom-in;
   transition:transform 0.45s cubic-bezier(0.22,1,0.36,1), box-shadow 0.45s ease;
 }
@@ -723,11 +722,11 @@ section h2::after{
    written per-card so each keeps its own tilt while it grows */
 .bcards img:first-child:hover{
   transform:rotate(-5.5deg) translateY(-10px) scale(1.045);
-  box-shadow:0 26px 58px rgba(0,0,0,0.34);z-index:3;
+  box-shadow:0 26px 58px rgba(84,33,7,0.34);z-index:3;
 }
 .bcards img:last-child:hover{
   transform:rotate(3.5deg) translateY(-10px) scale(1.045);
-  box-shadow:0 26px 58px rgba(0,0,0,0.34);z-index:3;
+  box-shadow:0 26px 58px rgba(84,33,7,0.34);z-index:3;
 }
 @media (max-width:600px){
   /* on a phone the pair sat almost on top of each other — narrower cards in a
@@ -741,13 +740,13 @@ section h2::after{
 .lightbox{
   position:fixed;inset:0;z-index:90;
   display:none;align-items:center;justify-content:center;
-  background:rgba(10,5,4,0.94);
+  background:rgba(19,9,5,0.94);
   padding:34px;
 }
 .lightbox.open{display:flex;}
 .lightbox img{
   max-width:min(1200px,92vw);max-height:84vh;display:block;
-  box-shadow:0 20px 70px rgba(0,0,0,0.6);
+  box-shadow:none;
 }
 .lightbox .lb-cap{
   position:absolute;left:0;right:0;bottom:22px;text-align:center;
@@ -755,7 +754,7 @@ section h2::after{
 }
 .lightbox button{
   position:absolute;background:none;border:none;color:#ece5d6;cursor:pointer;
-  font-family:'Space Mono',monospace;font-size:26px;line-height:1;padding:14px;
+  font-family:'Space Mono',ui-monospace,monospace;font-size:26px;line-height:1;padding:14px;
   opacity:0.7;transition:opacity 0.25s ease;
 }
 .lightbox button:hover{opacity:1;}
@@ -765,7 +764,7 @@ section h2::after{
 
 footer{
   padding:18px 20px;
-  font-size:10px;letter-spacing:0.2em;text-transform:uppercase;
+  font-size:10px;letter-spacing:0.2em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;
   display:flex;justify-content:space-between;gap:14px;
 }
 footer .red{color:var(--accent);}
@@ -899,6 +898,304 @@ html.touch .card.scroll-active .cardov{opacity:1;transition:opacity 0.6s ease 0.
 html.touch .card.scroll-active .cardov h3,
 html.touch .card.scroll-active .cardov .yr,
 html.touch .card.scroll-active .cardov p{transform:translateY(0);}
+
+/* ── one page grid (Dec 2026 tidy-up) ─────────────────────
+   Every block — nav, hero, works, about, contact, footer — used to keep its
+   own side margin (20px, 130px, 230px, 440px). They now share one container:
+   --wrap wide, with --gut as the margin either side of it. Laptop widths only;
+   the phone and tablet layouts above are untouched.
+   The version from before this pass is in _backup-2026-12-10-before-clean-layout/ */
+:root{--wrap:1080px;--gut:max(28px, calc((100vw - var(--wrap)) / 2));}
+@media (min-width:821px){
+  nav{padding-left:var(--gut);padding-right:var(--gut);}
+  footer{padding-left:var(--gut);padding-right:var(--gut);}
+  .sec{padding-left:var(--gut);padding-right:var(--gut);}
+
+  /* hero: text starts on the container's left edge, the year ends on its right */
+  main{grid-template-columns:1fr calc(var(--gut) + 120px);}
+  .hero-left{padding-left:var(--gut);}
+  .hero-right{padding-left:20px;padding-right:var(--gut);}
+  .ghost-num{padding-right:0;}
+  .band .jp-band{left:var(--gut);}
+  .band-caption{margin-right:var(--gut);}
+
+  /* works: seven cards as 2 / 3 / 2 so every row is full, instead of
+     3 / 3 / 1 with one card stranded in the middle */
+  .works-grid{max-width:none;gap:18px;}
+  .works-grid .card,
+  .works-grid .card.c-fonts{grid-column:span 2;}
+  .works-grid .card:nth-child(-n+2),
+  .works-grid .card:nth-last-child(-n+2){grid-column:span 3;}
+  .works-grid .card:nth-child(-n+2) img,
+  .works-grid .card:nth-last-child(-n+2) img{aspect-ratio:16/10;}
+
+  /* about: same container, a little more air between the columns */
+  .about-cols{max-width:none;grid-template-columns:1.15fr 0.85fr;gap:64px;}
+
+  /* contact: details and form on the left, business cards on the right —
+     was one narrow centred column with the cards a full screen further down */
+  .contact-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;
+    margin-top:6vh;position:relative;z-index:1;
+  }
+  .contact-col .contact-list{max-width:none;margin:0;}
+  .contact-col .contact-form{max-width:none;margin:5vh 0 0;}
+  .contact-col .contact-form .cta{align-self:flex-start;}
+  .contact-grid .bcards{width:100%;margin:0;}
+
+  /* the section vines live in the margin either side of the container, so
+     they take its width; under ~1280 there is no margin left to hold them */
+  .secvine{width:min(calc(var(--gut) + 10px),250px);}
+}
+@media (min-width:821px) and (max-width:1279px){
+  .secvine{display:none;}
+}
+/* hero vine: clear of the bio now that the text column starts at the gutter.
+   Pointer laptops only — the touch tiers above pin it themselves. */
+@media (min-width:1025px) and (hover:hover){
+  html:not(.touch) #vine{left:calc(var(--gut) + 520px);width:min(38%,430px);}
+}
+
+/* ── clean pass 2 (Dec 2026) ──────────────────────────────
+   Bigger, left-aligned section titles with a note on the right; work cards
+   carry their caption underneath instead of hiding it behind a hover; the
+   floating stars are retired and body copy is ragged-right, not justified.
+   Before this pass: _backup-2026-12-10-b-after-first-tidy/ */
+/* floating stars are back, but very faint */
+.star{filter:opacity(0.4);}
+.card-img{display:block;}
+.sec-note{display:none;}
+.bio,.about-cols p{text-align:left;}
+@media (min-width:821px){
+  .sec{padding-top:12vh;padding-bottom:12vh;}
+  .works{padding-top:12vh;}
+  .sec-head{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:40px;
+    padding-bottom:20px;border-bottom:1px solid var(--hair);
+    position:relative;z-index:1;
+  }
+  .sec-head .secnum{text-align:left;margin-bottom:14px;}
+  .sec-head h2{
+    text-align:left;
+    font-size:clamp(44px,5.8vw,88px);line-height:0.98;letter-spacing:-0.045em;
+    padding-bottom:0.14em;      /* room for descenders inside the clipped fill */
+    min-height:0;
+    white-space:nowrap;
+  }
+  /* the short centred rule becomes the same ink full stop the name carries */
+  .sec-head h2::after{
+    content:'.';display:inline;width:auto;height:auto;margin:0;background:none;
+    color:var(--ink);-webkit-text-fill-color:var(--ink);
+  }
+  .sec-note{
+    display:block;flex:0 1 auto;
+    font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;font-family:'Inter',system-ui,sans-serif;line-height:1.9;
+    text-align:right;padding-bottom:1.1em;max-width:30ch;
+  }
+  .works-grid{margin-top:5vh;gap:22px;}
+  .about-cols{margin-top:6vh;}
+  .about-cols p{font-size:13px;line-height:1.7;}
+  .bio{font-size:14.5px;line-height:1.65;}
+}
+/* work cards: the title, year and description type in over the image on hover
+   (the original overlay) — no caption underneath */
+
+/* ── Dec 2026: vines a touch smaller (85%), scaled from the floor they grow
+   out of so they stay planted ── */
+#vine{transform:scale(0.85);transform-origin:left bottom;}
+.secvine.sv-left{transform:scale(0.85);transform-origin:center bottom;}
+.secvine.sv-right{transform:scale(-0.85,0.85);transform-origin:center bottom;}
+
+/* ── Dec 2026, pass 4: Inter in place of the typewriter face ──
+   Space Mono's sizes and tracking were tuned for wide mono letters. Inter is
+   narrower and reads smaller at the same px, so running text steps up a size
+   and lowercase text loses the wide tracking (small caps labels keep theirs). */
+
+nav a{font-size:12.5px;letter-spacing:0.02em;}
+.brand{font-size:14px;letter-spacing:0;font-weight:600;}
+.microbar,.microbar *{font-weight:500;}
+.kicker{font-weight:500;}
+
+.index-list a{font-size:11.5px;letter-spacing:0.16em;font-weight:500;}
+
+
+
+
+.awards a,.awards div{font-size:11px;letter-spacing:0.12em;font-weight:500;}
+.sec-note{font-weight:500;}
+.cardov h3{font-weight:600;}
+
+/* squarer, flatter details: the photo loses its paper frame and offset shadow */
+.about-photo{border:0;padding:0;background:none;box-shadow:none;}
+@media (min-width:821px){
+
+
+}
+
+/* ── Dec 2026, pass 5 ─────────────────────────────────────
+   whiter paper · header without its rule and without the banner's red
+   bleeding through (that was the pink) · dark-red shadows · capitalised nav */
+html:not(.dark){--cream:#fcfaf6;--cream-2:#f3f1ec;--paper-lift:#fffefb;--grain-op:0.03;}
+nav{border-bottom:0;background:#f1efea;-webkit-backdrop-filter:none;backdrop-filter:none;}
+html.dark nav{background:#20141a;background:var(--cream-2);}
+nav::after{display:none;}
+.microbar{border-bottom:0;}
+nav a,.brand{text-transform:capitalize;}
+#tip-box,#about-box{border:0 !important;}
+
+/* front page: the name in capitals, and the whole first page — name, links
+   and the artwork strip — on one screen, so "selected works" is page two */
+/* the name is split into one span per letter, so the capitals are set on the
+   first letter of each line rather than with text-transform:capitalize */
+#name{text-transform:none;letter-spacing:-0.055em;}
+#name .hl:first-child,#name br + .hl{text-transform:uppercase;font-family:inherit;}
+.band .jp-band{font-size:9px;letter-spacing:0.24em;gap:3px;top:14px;}
+.band-caption{font-size:9.5px;margin-bottom:12px;}
+.band-caption b{font-size:9px;margin-bottom:3px;letter-spacing:0.18em;}
+@media (min-width:821px){
+  :root{--band-h:clamp(84px,12vh,120px);}
+  main{flex:none;max-height:none;height:calc(100vh - var(--tb-h,108px) - var(--band-h));height:calc(100svh - var(--tb-h,108px) - var(--band-h));min-height:430px;}
+  .band{min-height:0;height:var(--band-h);}
+}
+/* shorter laptop screens: the name and spacing scale with the height so the
+   two index links still sit above the strip */
+@media (min-width:821px){
+  #name{font-size:min(113.76px,7.9vw,13.4vh);}
+  .index-list{margin-top:clamp(8px,2.6vh,34px);}
+}
+@media (min-width:821px) and (max-height:740px){
+  .hero-left{padding-top:2.4vh;padding-bottom:6px;}
+  .kicker{margin-bottom:8px;}
+
+  .hero-left .cta{padding-top:8px;padding-bottom:8px;}
+  .index-list a{padding-top:8px;padding-bottom:7px;}
+  #fontDots{margin-bottom:10px;}
+}
+
+/* header runs edge to edge: logo at the far left, links at the far right */
+@media (min-width:821px){
+  nav{padding-left:clamp(20px,2.2vw,34px) !important;padding-right:clamp(20px,2.2vw,34px) !important;}
+}
+
+/* every outlined button is set in bold */
+.page-hero .award,.cap-award,.viewtoggle button{font-weight:700;}
+
+/* ── type split: typewriter face for running text, Inter for anything in capitals ── */
+nav a{text-transform:uppercase !important;font-size:11px;letter-spacing:0.1em;font-weight:500;}
+nav a.brand,nav .brand,nav .brand a{text-transform:capitalize !important;font-size:14px;letter-spacing:0;font-weight:600;}
+nav a,.brand,.microbar{font-family:'Inter',system-ui,sans-serif !important;}
+
+/* artwork strip: its text sits at the page edges (like the header) and smaller */
+.band .jp-band{font-size:8px !important;letter-spacing:0.22em;gap:2px;}
+.band-caption{font-size:8.5px !important;line-height:1.5;}
+.band-caption b{font-size:8px !important;margin-bottom:2px;}
+@media (min-width:821px){
+  .band .jp-band{left:clamp(20px,2.2vw,34px) !important;}
+  .band-caption{margin-right:clamp(20px,2.2vw,34px) !important;}
+}
+
+/* hero vine as a backdrop (laptop): a tall canvas pinned to the hero's
+   bottom-right corner and swung over to the left, so the vine climbs
+   diagonally across the page behind the name and text */
+@media (min-width:1025px) and (hover:hover){
+  html.vine-backdrop main{overflow:hidden;position:relative;}
+  html.vine-backdrop .hero-left{position:static;}
+  html.vine-backdrop #vine{
+    /* the vine's base is at the canvas's bottom centre: that point sits on the
+       hero's bottom-right corner and the canvas pivots around it */
+    position:absolute;left:auto !important;top:auto;right:-410px;bottom:-30px;
+    width:900px !important;height:1350px !important;
+    transform:rotate(-60deg) !important;transform-origin:50% 100% !important;
+    pointer-events:none;z-index:0;
+  }
+  html.vine-backdrop .hero-left > *:not(#vine){position:relative;z-index:1;}
+}
+
+/* the serif name style: its own size and spacing (the id rules above would win otherwise) */
+#name.f-script{letter-spacing:0;}
+@media (min-width:821px){ #name.f-script{font-size:min(132px,9vw,15vh);} }
+
+/* the band runs a hair past the fold so no sliver of paper shows under it when
+   the header's height lands on a half pixel */
+@media (min-width:821px){ .band{height:calc(var(--band-h) + 1px);} }
+
+/* dark mode: the band is the pale pink orchid, so its writing takes the page's
+   dark plum instead of cream */
+html.dark .band .jp-band,html.dark .band-caption{color:#2a1712;text-shadow:none;}
+html.dark .band-caption b{color:#7d3b32;}
+
+/* band writing: tight to the page edges; the caption is right-aligned */
+@media (min-width:821px){
+  .band .jp-band{left:14px !important;}
+  .band-caption{margin-right:14px !important;text-align:right;}
+  .band-caption b{margin-right:-0.22em;}
+}
+
+/* section vines as faint backdrops (pointer laptops): one large vine per
+   section from the bottom-right corner, behind the content */
+@media (min-width:1025px) and (hover:hover){
+  html.vine-backdrop .sec{overflow:hidden;}
+  html.vine-backdrop .secvine.sv-right{
+    display:block;left:auto !important;top:auto;right:-410px;bottom:-30px !important;
+    width:900px !important;height:1350px !important;
+    transform:rotate(-60deg) !important;transform-origin:50% 100% !important;
+  }
+}
+
+/* fullscreen caption: set like the header menu (Inter caps) */
+.lightbox .lb-cap,.lightbox .lb-cap *{
+  font-family:'Inter',system-ui,sans-serif !important;text-transform:uppercase !important;
+  font-size:11px !important;letter-spacing:0.1em !important;font-weight:500 !important;
+}
+
+/* hover lift on the about photo, matching the sub-pages */
+@media (hover:hover){
+  .about-photo{transition:scale 0.5s cubic-bezier(0.22,1,0.36,1);}
+  .about-photo:hover{scale:1.035;}
+}
+
+/* laptop: the seven covers fit one screen together. Every row is the same
+   height (a third of the window under the header), and the grid narrows with
+   it so the covers keep a sensible shape instead of turning into strips. */
+@media (min-width:821px){
+  .works-grid{
+    --ch:calc((100vh - var(--tb-h,105px) - 44px - 56px) / 3);
+    max-width:min(100%,calc(var(--ch) * 4.7)) !important;
+    margin-left:auto;margin-right:auto;
+  }
+  .works-grid .card img,
+  .works-grid .card:nth-child(-n+2) img,
+  .works-grid .card:nth-last-child(-n+2) img{aspect-ratio:auto;height:var(--ch);}
+}
+
+/* footer (laptop): text sits 14px from the window edges and matches the
+   orchid band's small capitals; the © is the same height as the capitals */
+@media (min-width:821px){
+  footer{padding-left:14px !important;padding-right:14px !important;font-size:8px !important;letter-spacing:0.18em !important;}
+  footer > span{display:inline-flex;align-items:center;line-height:1;}
+  footer > span.red{margin-right:-0.18em;}
+  footer .cmark{font-size:1.3em !important;vertical-align:0 !important;line-height:1;margin-right:0.5em;letter-spacing:0;position:relative;top:-0.02em;}
+}
+
+/* fullscreen viewer: picture only, as large as the screen allows, nothing cropped */
+.lightbox{padding:0 !important;}
+.lightbox img{width:100vw !important;height:100vh !important;height:100dvh !important;max-width:none !important;max-height:none !important;object-fit:contain !important;}
+.lightbox .lb-cap{display:none !important;}
+.lightbox button{z-index:2;opacity:0.9;text-shadow:0 0 6px rgba(19,9,5,0.9),0 0 2px rgba(19,9,5,0.9);}
+
+/* phones: the same faint backdrop vine as the laptop, scaled down */
+@media (max-width:600px){
+  html.vine-phone main{overflow:hidden;position:relative;}
+  html.vine-phone .hero-left{position:static;}
+  html.vine-phone #vine,html.vine-phone .secvine.sv-right{
+    display:block !important;position:absolute;left:auto !important;top:auto !important;right:-200px !important;bottom:-16px !important;
+    width:430px !important;height:720px !important;
+    transform:rotate(-33deg) !important;transform-origin:50% 100% !important;
+    pointer-events:none;z-index:0;
+  }
+  html.vine-phone .hero-left > *:not(#vine){position:relative;z-index:1;}
+  html.vine-phone .sec{overflow:hidden;}
+}
 </style>
 </head>
 <body>
@@ -923,8 +1220,8 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
     <li><a href="#work">work <span class="up">↗</span></a></li>
     <li><a href="#about">about <span class="up">↗</span></a></li>
     <li><a href="#contact">contact <span class="up">↗</span></a></li>
-    <li><a href="shop.html">shop <span class="up">↗</span></a></li><li><a href="music.html">music <span class="up">↗</span></a></li>
-    <li><a href="design-cv.html">design cv <span class="up">↗</span></a></li>
+    <li><a href="shop.html">shop <span class="up">↗</span></a></li>
+    <li><a href="design-cv.html">design CV <span class="up">↗</span></a></li>
   </ul>
 </nav>
 </header>
@@ -969,23 +1266,33 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
 </section>
 
 <section class="sec works" id="work">
+  <div class="sec-head">
+    <div>
   <p class="secnum rise">( 02 )</p>
   <h2>selected works</h2>
+    </div>
+    <p class="sec-note rise">posters, commissions, illustration, code &amp; film<br>2023 — 2026</p>
+  </div>
   <div class="works-grid">
-    <a class="card rise" href="extras.html"><img loading="lazy" decoding="async" src="extras/japanese-cover.webp" alt="Posters and print cover"><span class="cardov"><h3>posters &amp; print</h3><span class="yr">2024–2026</span><p>Poster series, magazine layouts, packaging &amp; other print design work</p></span></a>
-    <a class="card rise" style="transition-delay:0.06s" href="commissioned-works.html"><img loading="lazy" decoding="async" src="tram/sojourn-poster.webp" alt="Commissioned works cover"><span class="cardov"><h3>commissioned works</h3><span class="yr">2025–2026</span><p>Light Rail Safety Campaign (1st Place CMET 2025) &amp; more</p></span></a>
-    <a class="card rise tight" style="transition-delay:0.12s" href="drawings.html"><img loading="lazy" decoding="async" src="shared/gettingready1.webp?v=4" alt="Illustrations cover"><span class="cardov"><h3>illustrations</h3><span class="yr">2024–2026</span><p>Digital illustration, character design, t-shirt artwork &amp; personal creative work</p></span></a>
-    <a class="card rise c-coding" href="coding.html"><img loading="lazy" decoding="async" src="shared/codingcover.webp" alt="Creative coding cover"><span class="cardov"><h3>creative coding</h3><span class="yr">2025</span><p>Interactive p5.js from my Creative Computing H course</p></span></a>
-    <a class="card rise c-media" style="transition-delay:0.06s" href="media.html"><img loading="lazy" decoding="async" src="shared/shortfilm.webp" alt="Media cover"><span class="cardov"><h3>media</h3><span class="yr">2023–2025</span><p>Blowing Out The Candles — a short film — and award-winning photography</p></span></a>
+    <a class="card rise" href="extras.html"><span class="card-img"><img loading="lazy" decoding="async" src="extras/japanese-cover.webp" alt="Posters and print cover"></span><span class="cardov"><h3>posters &amp; print</h3><span class="yr">2024–2026</span><p>Poster series, magazine layouts, packaging &amp; other print design work</p></span></a>
+    <a class="card rise" style="transition-delay:0.06s" href="commissioned-works.html"><span class="card-img"><img loading="lazy" decoding="async" src="tram/sojourn-poster.webp" alt="Commissioned works cover"></span><span class="cardov"><h3>commissioned works</h3><span class="yr">2025–2026</span><p>Light Rail Safety Campaign (1st Place CMET 2025) &amp; more</p></span></a>
+    <a class="card rise tight" style="transition-delay:0.12s" href="drawings.html"><span class="card-img"><img loading="lazy" decoding="async" src="shared/gettingready1.webp?v=4" alt="Illustrations cover"></span><span class="cardov"><h3>illustrations</h3><span class="yr">2024–2026</span><p>Digital illustration, character design, t-shirt artwork &amp; personal creative work</p></span></a>
+    <a class="card rise c-coding" href="coding.html"><span class="card-img"><img loading="lazy" decoding="async" src="shared/codingcover.webp" alt="Creative coding cover"></span><span class="cardov"><h3>creative coding</h3><span class="yr">2025</span><p>Interactive p5.js from my Creative Computing H course</p></span></a>
+    <a class="card rise c-media" style="transition-delay:0.06s" href="media.html"><span class="card-img"><img loading="lazy" decoding="async" src="shared/shortfilm.webp" alt="Media cover"></span><span class="cardov"><h3>media</h3><span class="yr">2023–2025</span><p>Blowing Out The Candles — a short film — and award-winning photography</p></span></a>
     
-    <a class="card rise c-drafts" href="drafts.html"><img loading="lazy" decoding="async" src="drafts/thumbs/cover.webp" alt="Website drafts cover"><span class="cardov"><h3>web development</h3><span class="yr">2025–2026</span><p>Every main version of this site, from the first draft to today</p></span></a><a class="card rise c-fonts" href="fonts.html"><img loading="lazy" decoding="async" src="fonts/amelia-cover.webp?v=8" alt="Typography cover"><span class="cardov"><h3>typography</h3><span class="yr">2026</span><p>Typefaces I drew by hand — free to download</p></span></a>
+    <a class="card rise c-drafts" href="drafts.html"><span class="card-img"><img loading="lazy" decoding="async" src="drafts/thumbs/cover-blocks.webp" style="object-position:center 30%" alt="Website drafts cover"></span><span class="cardov"><h3>web development</h3><span class="yr">2025–2026</span><p>Every main version of this site, from the first draft to today</p></span></a><a class="card rise c-fonts" href="fonts.html"><span class="card-img"><img loading="lazy" decoding="async" src="fonts/amelia-cover.webp?v=8" alt="Typography cover"></span><span class="cardov"><h3>typography</h3><span class="yr">2026</span><p>Typefaces I drew by hand — free to download</p></span></a>
   </div>
 </section>
 
 <section class="sec" id="about">
   <canvas class="secvine sv-left"></canvas><canvas class="secvine sv-right"></canvas>
+  <div class="sec-head">
+    <div>
   <p class="secnum rise">( 03 )</p>
   <h2>about me</h2>
+    </div>
+    <p class="sec-note rise">graphic designer<br>canberra, aus</p>
+  </div>
   <div class="about-cols">
     <div class="rise">
       <p>I am a student graphic designer from Canberra. I make posters, brand
@@ -1007,14 +1314,13 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
         <a class="affil-item" href="https://www.vegaspr.jp/" target="_blank" rel="noopener"><b>Vegas PR Group <span class="arw">↗</span></b>design intern — tokyo, oct 2026</a>
         <a class="affil-item" href="https://www.unimelb.edu.au/" target="_blank" rel="noopener"><b>University of Melbourne <span class="arw">↗</span></b>bachelor of design — 2027</a>
       </div>
-      <p class="tools"><b>tools</b> — illustrator, photoshop, premiere pro, fresco, procreate</p>
+      <p class="tools"><b>tools</b> — illustrator, photoshop, premiere pro, after effects, indesign, fresco, procreate, ai tools</p>
     </div>
     <div class="rise" style="transition-delay:0.1s">
       <figure class="about-photo"><img loading="lazy" decoding="async" src="graphic-design/photoimage.webp" alt="Amelia Bobbin"></figure>
       <div class="awards">
-      <div><span>1st place</span> cmet light rail safety week — 2025</div>
-      <div><span>1st place</span> cmag secondary school art prize — 2023</div>
-      <div><span>finalist</span> m16 digital drawing prize — 2026</div>
+      <a href="commissioned-works.html"><span>1st place</span> cmet light rail safety week — 2025</a>
+      <a href="commissioned-works.html"><span>freelance</span> designed for over 5 different clients</a>
       </div>
     </div>
   </div>
@@ -1022,8 +1328,15 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
 
 <section class="sec" id="contact">
   <canvas class="secvine sv-left"></canvas><canvas class="secvine sv-right"></canvas>
+  <div class="sec-head">
+    <div>
   <p class="secnum rise">( 04 )</p>
   <h2>get in touch</h2>
+    </div>
+    <p class="sec-note rise">need a designer?<br>open to commissions</p>
+  </div>
+  <div class="contact-grid">
+  <div class="contact-col">
   <div class="contact-list rise">
     <a href="mailto:amelia.bobbin@gmail.com"><b><span class="ic ic-mail"></span>email</b> amelia.bobbin@gmail.com <span class="arw">↗</span></a>
     <a href="https://www.instagram.com/ameliabobbin_/" target="_blank" rel="noopener"><b><span class="ic ic-ig"></span>instagram</b> @ameliabobbin_ <span class="arw">↗</span></a>
@@ -1036,9 +1349,11 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
     <label>message<textarea name="message" rows="6" required></textarea></label>
     <button class="cta" type="submit">send message <span class="cta-star">★</span></button>
   </form>
+  </div>
   <div class="bcards rise">
     <img loading="lazy" decoding="async" src="shared/business-card-front.webp?v=2" data-full="shared/business-card-front-full.webp?v=2" alt="business card — front">
     <img loading="lazy" decoding="async" src="shared/business-card-back.webp?v=2" data-full="shared/business-card-back-full.webp?v=2" alt="business card — back">
+  </div>
   </div>
 </section>
 
@@ -1095,7 +1410,7 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
 
 /* ── marquee ── */
 (function(){
-  var seg='<span>new — download my fonts</span><span class="red">graphic design</span>';
+  var seg='<span>new in commissioned works</span><span class="red">graphic design</span>';
   /* repeat until one half is wider than the viewport, then double it — with
      only two messages a single pair is narrower than the screen and the
      -50% loop would show a gap */
@@ -1189,10 +1504,19 @@ html.touch .card.scroll-active .cardov p{transform:translateY(0);}
 })();
 
 </script>
-<script src="shared/vine-engine.js?v=1"></script>
+<script src="shared/vine-engine.js?v=8"></script>
 <script>
 /* hero cover vine */
-window.growVine(document.getElementById('vine'), {alignLeft:true});
+/* laptop: the hero vine is a large, faint backdrop growing out of the
+   bottom-right corner behind the text; phone and tablet keep the small one */
+var heroBackdrop = !window.RD_TOUCH && window.matchMedia('(min-width:1025px) and (hover:hover)').matches;
+var heroPhone = window.matchMedia('(max-width:600px)').matches;
+if(heroBackdrop) document.documentElement.classList.add('vine-backdrop');
+if(heroPhone){ document.documentElement.classList.add('vine-backdrop'); document.documentElement.classList.add('vine-phone'); }
+window.growVine(document.getElementById('vine'), heroBackdrop
+  ? {zoom:2, len:1.25, alpha:0.34, maxDpr:1.5, sway:0.7}
+  : heroPhone ? {zoom:1, len:1.15, alpha:0.19, maxDpr:1.5, sway:0}
+  : {alignLeft:true});
 /* about + contact: the SAME vine, flanking the content on both sides.
    The contact pair is anchored to the bottom of the send-message button (not
    the section floor) so they grow up alongside the form. Sized BEFORE growing
@@ -1333,6 +1657,8 @@ window.growVine(document.getElementById('vine'), {alignLeft:true});
     function stop(){ gen++; h3.textContent=tFull; pp.textContent=dFull; }
     /* on touch, iOS synthesizes mouseenter/leave after a tap and those were
        restarting or cutting the typing — only real pointers get them */
+    /* on a pointer laptop the caption sits under the card permanently (see the
+       'clean pass' CSS), so there is nothing to type in on hover */
     if(!window.RD_TOUCH){
       card.addEventListener('mouseenter',start);
       card.addEventListener('mouseleave',stop);
@@ -1568,6 +1894,77 @@ window.growVine(document.getElementById('vine'), {alignLeft:true});
   },{passive:true});
 })();
 </script>
-<script src="shared/about-site.js?v=12"></script>
+<script src="shared/about-site.js?v=16"></script>
+<script src="shared/scroll-drift.js?v=2"></script>
+<script>
+/* ── first page swipe ─────────────────────────────────────
+   The name page is a cover: it does not scroll away gradually. One scroll,
+   swipe or key press glides straight to "selected works" (the band slides
+   past on the way), and from there the page scrolls normally. Scrolling up
+   from a standstill at the top of the works section glides back to the name.
+   Only when the whole name page fits on screen — on a phone, where it is
+   taller than the screen, it scrolls normally so nothing gets skipped. */
+(function(){
+  var main=document.querySelector('main'), work=document.getElementById('work'), bar=document.querySelector('.topbar');
+  if(!main||!work||!bar) return;
+  var anim=false, lockUntil=0, restSince=Date.now();
+  function target(){ return Math.max(0, Math.ceil(work.getBoundingClientRect().top + window.pageYOffset - bar.getBoundingClientRect().height)); }
+  function fits(){ return main.offsetTop + main.offsetHeight <= window.innerHeight + 6; }
+  function glide(to){
+    if(anim) return;
+    anim=true;
+    var from=window.pageYOffset, t0=performance.now(), dur=850;
+    var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function step(now){
+      var p=reduce?1:Math.min(1,(now-t0)/dur);
+      var e=p<0.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2;          /* ease in-out */
+      window.scrollTo({top:from+(to-from)*e, behavior:'instant'});
+      if(p<1) requestAnimationFrame(step);
+      else { anim=false; lockUntil=Date.now()+260; restSince=Date.now(); }
+    }
+    requestAnimationFrame(step);
+  }
+  /* which way, if any, should this gesture glide? dir>0 = towards the works */
+  function want(dir){
+    if(!fits()) return null;
+    var y=window.pageYOffset, T=target();
+    if(dir>0 && y<T-2) return T;
+    if(dir<0 && y>0 && y<T-2) return 0;                          /* stranded part-way */
+    if(dir<0 && Math.abs(y-T)<=2 && Date.now()-restSince>450) return 0;
+    return null;
+  }
+  window.addEventListener('scroll',function(){ if(!anim) restSince=Date.now(); },{passive:true});
+  window.addEventListener('wheel',function(e){
+    if(anim||Date.now()<lockUntil){ e.preventDefault(); return; }
+    if(Math.abs(e.deltaY)<4) return;
+    var to=want(e.deltaY>0?1:-1);
+    if(to!==null){ e.preventDefault(); glide(to); }
+  },{passive:false});
+  var ty=null;
+  window.addEventListener('touchstart',function(e){ ty=e.touches.length===1?e.touches[0].clientY:null; },{passive:true});
+  window.addEventListener('touchmove',function(e){
+    if(anim){ e.preventDefault(); return; }
+    if(ty===null||!fits()) return;
+    var dy=ty-e.touches[0].clientY, y=window.pageYOffset, T=target();
+    if(y<T-2 || (Math.abs(y-T)<=2 && dy<0)){
+      if(e.cancelable) e.preventDefault();
+      if(Math.abs(dy)>28){ var to=want(dy>0?1:-1); ty=null; if(to!==null) glide(to); }
+    }
+  },{passive:false});
+  window.addEventListener('keydown',function(e){
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')) return;
+    var k=e.key, dir=(k==='ArrowDown'||k==='PageDown'||k===' ')?1:(k==='ArrowUp'||k==='PageUp')?-1:0;
+    if(!dir) return;
+    if(anim){ e.preventDefault(); return; }
+    var to=want(dir);
+    if(to!==null){ e.preventDefault(); glide(to); }
+  });
+})();
+</script>
+<script>
+(function(){var b=document.querySelector('.topbar');if(!b)return;
+function m(){document.documentElement.style.setProperty('--tb-h',b.getBoundingClientRect().height+'px');}
+m();addEventListener('resize',m);addEventListener('load',m);})();
+</script>
 </body>
 </html>

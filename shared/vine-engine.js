@@ -8,6 +8,22 @@
 window.growVine=function(cv, opts){
   if(!cv) return;
   opts=opts||{};
+  /* pointer laptops: the flanking vines (section sides on the homepage, page
+     title sides on sub-pages) become ONE large faint backdrop vine growing out
+     of the bottom-right corner, like the homepage hero. The left one is
+     dropped; the CSS under html.vine-backdrop sizes and tilts the right one. */
+  var cl=cv.classList;
+  var vLap=!window.RD_TOUCH && window.matchMedia('(min-width:1025px) and (hover:hover)').matches;
+  /* phones get the same single backdrop vine, smaller and without the sway */
+  var vPh=window.matchMedia('(max-width:600px)').matches;
+  if(cl && (cl.contains('herovine')||cl.contains('secvine')) && (vLap||vPh)){
+    document.documentElement.classList.add('vine-backdrop');
+    if(vPh) document.documentElement.classList.add('vine-phone');
+    if(cl.contains('hv-left')||cl.contains('sv-left')){ cv.style.display='none'; return; }
+    var hero=cl.contains('herovine');
+    opts=vPh ? {onView:opts.onView, zoom:1, len:1.15, alpha:0.19, maxDpr:1.5, sway:0}
+             : {onView:opts.onView, zoom:hero?1.5:2, len:hero?1.1:1.25, alpha:0.34, maxDpr:1.5, sway:0.7};
+  }
   /* the page's own red/orange, matching the type (theme-aware via CSS tokens) */
   function tok(n,f){ var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v||f; }
   var COLS=[tok('--vine','#c2381c'),tok('--vine2','#a02c15'),tok('--vine3','#8e2110')];
@@ -38,12 +54,9 @@ window.growVine=function(cv, opts){
     petal(ctx, Math.PI, size*0.34, size*0.30);
     ctx.globalAlpha=1; ctx.fillStyle=cols[0];
     ctx.beginPath(); ctx.arc(0,0,1.7,0,6.2832); ctx.fill();
-    /* cybersigilism centre: fine radiating spikes + stamen dots */
-    ctx.globalAlpha=0.85; ctx.strokeStyle=cols[0]; ctx.lineWidth=0.85;
-    for(var cs=0;cs<6;cs++){ var ca=cs*1.047+0.5;
-      ctx.beginPath(); ctx.moveTo(Math.cos(ca)*size*0.12,Math.sin(ca)*size*0.12); ctx.lineTo(Math.cos(ca)*size*0.42,Math.sin(ca)*size*0.42); ctx.stroke(); }
+    /* centre: three small stamen dots (the radiating spikes are gone) */
     ctx.globalAlpha=0.7;
-    for(var cd=0;cd<5;cd++){ var da=cd*1.257+0.3; ctx.beginPath(); ctx.arc(Math.cos(da)*size*0.24,Math.sin(da)*size*0.24,0.9,0,6.2832); ctx.fill(); }
+    for(var cd=0;cd<3;cd++){ var da=cd*2.094-0.52; ctx.beginPath(); ctx.arc(Math.cos(da)*size*0.20,Math.sin(da)*size*0.20,1.0,0,6.2832); ctx.fill(); }
     ctx.restore();
   }
   function drawBud(ctx,x,y,ang,size,cols,e){
@@ -81,12 +94,17 @@ window.growVine=function(cv, opts){
   }
   var TEX=new Image(); TEX.src='textures/tex-concrete.webp';
   var W,H,strands,ctx;
+  var SPIKES=false;   /* the barbed thorns + stipple dots along the stems: off for the cleaner look */
+  var BMAX=0.07;      /* the furthest the wind may bend a strand (radians at the base factor) */
   function seed(){
-    var dpr=Math.min(window.devicePixelRatio||1,2);
-    W=cv.clientWidth; H=cv.clientHeight;
+    var dpr=Math.min(window.devicePixelRatio||1,opts.maxDpr||2);
+    /* opts.zoom draws the whole vine larger: the layout below works in a
+       canvas 1/zoom the size and the context scales it back up */
+    var Z=opts.zoom||1;
+    W=cv.clientWidth/Z; H=cv.clientHeight/Z;
     if(!W||!H) return;
-    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
-    ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+    cv.width=Math.round(W*Z*dpr); cv.height=Math.round(H*Z*dpr);
+    ctx=cv.getContext('2d'); ctx.setTransform(dpr*Z,0,0,dpr*Z,0,0);
     /* the original desktop arrangement: 8 strands, random each load.
        Built inside a 45px inner margin so orchids never get cut off at the
        canvas edges when the wind sways them. */
@@ -117,29 +135,37 @@ window.growVine=function(cv, opts){
       {pts:tiny2, lw:J(0.75,0.95), wf:J(1.1,1.5), off:0.30,
        bloom:0, buds:[], midBloom:null},
       {pts:bare1, lw:J(1.0,1.3), wf:J(0.9,1.2), off:0.10,
-       bloom:0, buds:[], midBloom:null},
-      {pts:bare2, lw:J(0.75,0.95), wf:J(1.2,1.5), off:0.26,
-       bloom:0, buds:[], midBloom:null},
-      {pts:bare3, lw:J(0.9,1.2), wf:J(1.0,1.3), off:0.16,
        bloom:0, buds:[], midBloom:null}
+
     ];
     /* Fit the WHOLE cluster inside a padded frame. The strands are random, so
        measure the real bounds and scale/translate — a fixed inset margin isn't
        enough and tip blooms were still being cut off at the top. PAD leaves
        room for the largest bloom's petals. */
-    var PAD=46;
+    var PAD=50;
     var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
-    strands.forEach(function(st){ st.pts.forEach(function(q){
-      if(q.x<mnx)mnx=q.x; if(q.x>mxx)mxx=q.x;
-      if(q.y<mny)mny=q.y; if(q.y>mxy)mxy=q.y;
-    }); });
+    /* measure the bounds across the whole sway, not just at rest: the cursor's
+       wind swings each strand about its base by up to BMAX, and a bloom that
+       fits when still was being cut off at the canvas edge once it swung */
+    strands.forEach(function(st){
+      var a0=st.pts[0], len=st.pts.length;
+      st.pts.forEach(function(q,k){
+        for(var sg=-1; sg<=1; sg++){
+          var a=sg*BMAX*Math.pow(k/len,1.5)*1.6;
+          var dx=q.x-a0.x, dy=q.y-a0.y, ca=Math.cos(a), sa=Math.sin(a);
+          var x=a0.x+dx*ca-dy*sa, y=a0.y+dx*sa+dy*ca;
+          if(x<mnx)mnx=x; if(x>mxx)mxx=x;
+          if(y<mny)mny=y; if(y>mxy)mxy=y;
+        }
+      });
+    });
     var bw=Math.max(1,mxx-mnx), bh=Math.max(1,mxy-mny);
     /* ALWAYS uniform — scaling x and y separately stretched the curls into thin
        elongated loops. Height instead comes from opts.len growing a genuinely
        longer vine (more segments) above. */
     var scx,scy;
     scx=scy=Math.min(1,(W-PAD*2)/bw,(H-PAD*2)/bh);
-    var offX=PAD-mnx*scx + (opts.alignLeft?0:Math.max(0,((W-PAD*2)-bw*scx)/2));
+    var offX=opts.alignRight ? (W-PAD)-mxx*scx : PAD-mnx*scx + (opts.alignLeft?0:Math.max(0,((W-PAD*2)-bw*scx)/2));
     var offY=(H-PAD)-mxy*scy;                   /* keep the base sitting on the bottom */
     strands.forEach(function(st){ st.pts.forEach(function(q){
       q.x=q.x*scx+offX; q.y=q.y*scy+offY;
@@ -157,7 +183,7 @@ window.growVine=function(cv, opts){
       local=1-Math.pow(1-local,1.6);
       var n=Math.floor(local*(len-1));
       if(n<1) continue;
-      var anchor=pts[0], bend=wind*st.wf;
+      var anchor=pts[0], bend=Math.max(-BMAX,Math.min(BMAX,wind*st.wf));
       function TP(k){
         var p=pts[k];
         var a=bend*Math.pow(k/len,1.5)*1.6;
@@ -171,7 +197,7 @@ window.growVine=function(cv, opts){
         var P=TP(k);
         if(px!==null){
           ctx.globalAlpha=0.85;
-          ctx.lineWidth=st.lw*(0.45+0.9*Math.pow(Math.sin(Math.PI*Math.min(pts[k].fr*1.1,1)),1.4));
+          ctx.lineWidth=st.lw*(0.62+0.38*Math.pow(Math.sin(Math.PI*Math.min(pts[k].fr*1.1,1)),1.4));
           ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(P.x,P.y); ctx.stroke();
         }
         px=P.x; py=P.y;
@@ -180,7 +206,7 @@ window.growVine=function(cv, opts){
       var cbf=Math.max(0.4,Math.min(1,W/420));
       var CSTEP=Math.max(4,Math.round(len/24));
       ctx.fillStyle=cols[0];
-      for(var ck=CSTEP; ck<n-1; ck+=CSTEP){
+      for(var ck=CSTEP; SPIKES && ck<n-1; ck+=CSTEP){
         var cg=Math.min(1,(n-ck)/8); if(cg<=0) continue;
         var idx=Math.round(ck/CSTEP);
         var cside=(idx%2===0)?1:-1;
@@ -246,7 +272,7 @@ window.growVine=function(cv, opts){
   }
   seed();
   var g=0, lastG=-1, wind=0, windV=0, lastW=0, loadT=0, lastTime=performance.now();
-  window.addEventListener('mousemove', function(e){ windV+=(e.movementX||0)*0.00002; }, {passive:true});
+  window.addEventListener('mousemove', function(e){ windV+=(e.movementX||0)*0.000012*(opts.sway||1); }, {passive:true});
   TEX.onload=function(){ lastG=-1; };
   /* hero vine keys off page scroll; section vines grow every time the section
      is scrolled into view — leaving wipes them back to nothing so the next
@@ -278,7 +304,7 @@ window.growVine=function(cv, opts){
       target=Math.max(0,Math.min(1, loadT - sy/300));
       op=Math.max(0, 1-sy/750);
     }
-    cv.style.opacity=op.toFixed(3);
+    cv.style.opacity=(op*(opts.alpha||1)).toFixed(3);
     var ease=(target>g)?0.92:0.80;      /* grow gently, retract snappier */
     g+=(target-g)*(1-Math.pow(ease, dt/16.7));
     if(Math.abs(g-lastG)>0.0008 || Math.abs(wind-lastW)>0.0006){

@@ -24,7 +24,7 @@
 /* ── marquee (same announcement as the homepage banner) ── */
 (function(){
   var el=document.getElementById('marq'); if(!el) return;
-  var seg='<span>new — download my fonts</span><span class="red">graphic design</span>';
+  var seg='<span>new in commissioned works</span><span class="red">graphic design</span>';
   el.innerHTML=seg;
   var reps=1;
   while(el.getBoundingClientRect().width < window.innerWidth && reps<12){
@@ -333,7 +333,7 @@
         var scale=(1-Math.min(pos,5)*0.03)*boost;
         f.style.transform='rotate('+rot+'deg) scale('+scale+')';
         f.style.zIndex=n-pos;
-        f.style.filter=pos===0?'drop-shadow(20px 20px 40px rgba(0,0,0,0.32))':'none';
+        f.style.filter=pos===0?'drop-shadow(20px 20px 40px rgba(84,33,7,0.32))':'none';
         f.style.opacity=pos<5?1:0;
         f.style.pointerEvents=pos===0?'auto':'none';
       });
@@ -771,7 +771,7 @@
 })();
 
 /* ── the original's tip popup: shows once on load, dismissed with × ──
-   On the coding page it waits for the hero typing to finish, scrolls down to
+   On the coding page it also scrolls down to
    the first "open fullscreen" button and pulses it while the tip is up, then
    returns to the top of the page when the tip is dismissed. ── */
 (function(){
@@ -785,13 +785,8 @@
 
   /* the coding page's demos are the tip's whole subject — point at them */
   var fsBtn=document.querySelector('.demo-actions a[target="_blank"]');
+  /* same timing on every page: the tip arrives while the hero is still typing */
   var delay=900;
-  if(fsBtn){
-    /* the kicker types at 55ms a character; let it land, then breathe 1s */
-    var k=document.getElementById('kick-text');
-    var chars=k?(k.getAttribute('data-kicker')||'').length:0;
-    delay=chars*55+300;   /* land just as the typing finishes */
-  }
   setTimeout(function(){
     o.classList.add('tip-visible');
     if(fsBtn){
@@ -1277,4 +1272,36 @@
   window.addEventListener('resize',function(){ clearTimeout(window.__vpT); window.__vpT=setTimeout(apply,180); });
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',apply);
   else apply();
+})();
+
+/* ── phone swipe galleries: height follows the picture on screen ── */
+(function(){
+  if(!window.matchMedia('(max-width: 600px)').matches) return;
+  function fit(g){
+    if(!g.classList.contains('ph-carousel')){
+      if(g.__phh){ g.style.height=''; g.__phh=0; }
+      return;
+    }
+    var mid=g.scrollLeft+g.clientWidth/2, best=null, bd=Infinity;
+    [].forEach.call(g.querySelectorAll('figure'),function(f){
+      if(!f.offsetWidth) return;
+      var d=Math.abs(f.offsetLeft+f.offsetWidth/2-mid);
+      if(d<bd){ bd=d; best=f; }
+    });
+    if(best&&best.offsetHeight>40){ g.style.height=best.offsetHeight+'px'; g.__phh=1; }
+  }
+  [].forEach.call(document.querySelectorAll('.gallery'),function(g){
+    var t=null;
+    function later(ms){ clearTimeout(t); t=setTimeout(function(){ fit(g); },ms); }
+    g.addEventListener('scroll',function(){ later(90); },{passive:true});
+    g.addEventListener('load',function(){ later(60); },true);
+    if('MutationObserver' in window){
+      new MutationObserver(function(){ later(60); }).observe(g,{attributes:true,attributeFilter:['class']});
+    }
+    setTimeout(function(){ fit(g); },400);
+    setTimeout(function(){ fit(g); },1500);
+  });
+  window.addEventListener('resize',function(){
+    [].forEach.call(document.querySelectorAll('.gallery'),fit);
+  });
 })();

@@ -6,8 +6,8 @@
 <title>amelia bobbin — shop</title>
 <meta name="theme-color" content="#a8331a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="redesign-shared.css?v=77">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="redesign-shared.css?v=122">
 <script>
 /* Theme carries across page navigation, but a refresh resets to light.
    Runs before first paint so there is no flash of the wrong mode. */
@@ -67,7 +67,7 @@
   flex:0 0 auto;
   width:calc((100% - 3 * var(--sgap)) / 4);
   display:flex;flex-direction:column;
-  border:0;border-radius:6px;
+  border:0;border-radius:0;
   background:var(--cream-2);
   overflow:hidden;
 }
@@ -100,7 +100,7 @@
 .shop-tag{
   position:absolute;top:30px;left:30px;
   background:var(--accent);color:var(--on-accent);
-  font-family:'Space Mono',monospace;
+  font-family:'Inter',system-ui,sans-serif;
   font-size:9px;letter-spacing:0.22em;text-transform:uppercase;
   padding:5px 9px;
   opacity:0;transition:opacity 0.4s ease;
@@ -115,7 +115,7 @@ html.touch .shop-tag{opacity:1;}
   padding:0 18px 4px;
 }
 .shop-body h3{
-  font-family:'Space Mono',monospace;font-weight:400;
+  font-family:'Inter',system-ui,sans-serif;font-weight:400;
   font-size:11px;letter-spacing:0.24em;text-transform:uppercase;
   color:var(--accent);
   margin-bottom:7px;
@@ -131,11 +131,11 @@ html.touch .shop-tag{opacity:1;}
 .shop-deal{
   align-self:flex-start;
   display:inline-block;
-  font-family:'Space Mono',monospace;
+  font-family:'Inter',system-ui,sans-serif;
   font-size:10px;letter-spacing:0.16em;text-transform:uppercase;
   color:var(--accent);
   border:1px solid var(--accent);
-  border-radius:999px;
+  border-radius:0;
   padding:5px 12px;
   margin:0 0 15px;
   line-height:1.3;
@@ -153,7 +153,7 @@ html.touch .shop-tag{opacity:1;}
   background:color-mix(in srgb, var(--cream-2) 91%, var(--ink));
 }
 .shop-price{
-  font-family:'Space Mono',monospace;
+  font-family:'Space Mono',ui-monospace,monospace;
   font-size:13px;letter-spacing:0.06em;
 }
 .shop-foot .cta{margin:0;font-size:10px;padding:8px 16px;white-space:nowrap;}
@@ -167,7 +167,7 @@ html.touch .shop-tag{opacity:1;}
 }
 .shop-note b{
   display:block;color:var(--accent);font-weight:400;
-  font-family:'Space Mono',monospace;
+  font-family:'Inter',system-ui,sans-serif;
   font-size:11px;letter-spacing:0.24em;text-transform:uppercase;
   margin-bottom:9px;
 }
@@ -203,6 +203,29 @@ html.touch .shop-tag{opacity:1;}
   .shop-shot{padding:22px 22px 18px;}
   .shop-tag{top:22px;left:22px;}
 }
+/* offer tag in bold */
+.shop-deal{font-weight:700;}
+
+/* Getting Ready and Tomato are landscape: each takes two card widths and is
+   shown the right way up on a landscape mount, so the pair fills its own row
+   with tops level */
+.shop-card.wide{width:calc((100% - var(--sgap)) / 2);}
+.shop-card.wide .shop-mount{aspect-ratio:3000 / 2121;}
+@media (max-width:700px){ .shop-card.wide{width:100%;} }
+/* bundles get their own section under the single prints */
+.shop-bundles .shop-grid{margin-top:5vh;}
+
+/* phones: two posters per row; the two landscape pieces keep a full row each */
+@media (max-width:600px){
+  .shop-grid{max-width:none;gap:10px;--sgap:10px;}
+  .shop-card{width:calc((100% - 10px) / 2);}
+  .shop-card.wide,.s-row{width:100%;}
+  .shop-shot{padding:12px 12px 10px;}
+  .shop-tag{top:12px;left:12px;font-size:7px;letter-spacing:0.12em;padding:3px 5px;}
+  .shop-foot{flex-wrap:wrap;gap:6px 8px;padding-left:12px;padding-right:12px;}
+  .shop-foot .cta{font-size:9px;padding:7px 10px;}
+  .shop-deal{font-size:8.5px;letter-spacing:0.04em;}
+}
 </style>
 </head>
 <body>
@@ -223,7 +246,7 @@ html.touch .shop-tag{opacity:1;}
     <img src="shared/lightbulb-dark.webp" class="lb lb-dark" alt="">
   </button>
   <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
-  <ul><li><a href="index.html#work">work <span class="up">↗</span></a></li><li><a href="index.html#about">about <span class="up">↗</span></a></li><li><a href="index.html#contact">contact <span class="up">↗</span></a></li><li><a href="shop.html" class="here">shop <span class="up">↗</span></a></li><li><a href="music.html">music <span class="up">↗</span></a></li><li><a href="design-cv.html">design cv <span class="up">↗</span></a></li></ul>
+  <ul><li><a href="index.html#work">work <span class="up">↗</span></a></li><li><a href="index.html#about">about <span class="up">↗</span></a></li><li><a href="index.html#contact">contact <span class="up">↗</span></a></li><li><a href="shop.html" class="here">shop <span class="up">↗</span></a></li><li><a href="design-cv.html">design CV <span class="up">↗</span></a></li></ul>
 </nav>
 </header>
 
@@ -240,62 +263,17 @@ html.touch .shop-tag{opacity:1;}
 <div class="shop-grid">
 
   <article class="shop-card rise">
-    <a class="shop-shot" href="https://payhip.com/b/sk0OP" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/sea-dragon-mermaid.webp?v=2" alt="Sea Dragon Mermaid poster"></span>
+    <a class="shop-shot" href="https://payhip.com/b/4tcpR" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/poetry.webp?v=1" alt="Poetry poster"></span>
       <span class="shop-tag">digital download</span>
     </a>
     <div class="shop-body">
-      <h3>Sea Dragon Mermaid</h3>
-      <p>Leafy sea dragon mermaid illustration.</p>
+      <h3>Poetry</h3>
+      <p>Poetry poster design.</p>
     </div>
     <div class="shop-foot">
       <span class="shop-price">A$5.00</span>
-      <a class="cta" href="https://payhip.com/b/sk0OP" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <article class="shop-card rise rot">
-    <a class="shop-shot" href="https://payhip.com/b/qDimI" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/getting-ready.webp?v=2" alt="Getting Ready poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Getting Ready</h3>
-      <p>Illustration depicting teenage girlhood.</p>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$10.00</span>
-      <a class="cta" href="https://payhip.com/b/qDimI" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <article class="shop-card rise rot">
-    <a class="shop-shot" href="https://payhip.com/b/SRL9G" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/tomato.webp?v=2" alt="Tomato poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Tomato</h3>
-      <p>Vintage collage, 2D style, promotional poster design.</p>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$5.00</span>
-      <a class="cta" href="https://payhip.com/b/SRL9G" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <article class="shop-card rise">
-    <a class="shop-shot" href="https://payhip.com/b/WRY1n" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/revelation.webp?v=2" alt="Revelation poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Revelation</h3>
-      <p>Red and blue butterfly design.</p>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$5.00</span>
-      <a class="cta" href="https://payhip.com/b/WRY1n" target="_blank" rel="noopener">buy &#8594;</a>
+      <a class="cta" href="https://payhip.com/b/4tcpR" target="_blank" rel="noopener">buy &#8594;</a>
     </div>
   </article>
 
@@ -315,18 +293,17 @@ html.touch .shop-tag{opacity:1;}
   </article>
 
   <article class="shop-card rise">
-    <a class="shop-shot" href="https://payhip.com/b/M9uEd" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/orchid-bundle.webp?v=2" alt="Orchid  botanical set poster"></span>
+    <a class="shop-shot" href="https://payhip.com/b/WRY1n" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/revelation.webp?v=2" alt="Revelation poster"></span>
       <span class="shop-tag">digital download</span>
     </a>
     <div class="shop-body">
-      <h3>Orchid &mdash; botanical set</h3>
-      <p>All four botanical designs &mdash; Orchidaceae, Rosaceae, Japanese Orchid and Blue Orchid.</p>
-      <a class="shop-deal" href="https://payhip.com/b/M9uEd" target="_blank" rel="noopener">&#9733; save A$10</a>
+      <h3>Revelation</h3>
+      <p>Red and blue butterfly design.</p>
     </div>
     <div class="shop-foot">
-      <span class="shop-price">A$10.00</span>
-      <a class="cta" href="https://payhip.com/b/M9uEd" target="_blank" rel="noopener">buy &#8594;</a>
+      <span class="shop-price">A$5.00</span>
+      <a class="cta" href="https://payhip.com/b/WRY1n" target="_blank" rel="noopener">buy &#8594;</a>
     </div>
   </article>
 
@@ -346,6 +323,81 @@ html.touch .shop-tag{opacity:1;}
     </div>
   </article>
 
+  <article class="shop-card rise wide">
+    <a class="shop-shot" href="https://payhip.com/b/qDimI" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/getting-ready.webp?v=2" alt="Getting Ready poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Getting Ready</h3>
+      <p>Illustration depicting teenage girlhood.</p>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$10.00</span>
+      <a class="cta" href="https://payhip.com/b/qDimI" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise wide">
+    <a class="shop-shot" href="https://payhip.com/b/SRL9G" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/tomato.webp?v=2" alt="Tomato poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Tomato</h3>
+      <p>Vintage collage, 2D style, promotional poster design.</p>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$5.00</span>
+      <a class="cta" href="https://payhip.com/b/SRL9G" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/URk2C" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/connection.webp?v=1" alt="Connection poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Connection</h3>
+      <p>Grunge &lsquo;Connection&rsquo; design.</p>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$5.00</span>
+      <a class="cta" href="https://payhip.com/b/URk2C" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/KGbOo" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/take-me-underwater.webp?v=1" alt="Take Me Underwater poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Take Me Underwater</h3>
+      <p>Japanese koi fish design.</p>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$5.00</span>
+      <a class="cta" href="https://payhip.com/b/KGbOo" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/NmUf3" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/tokyo.webp?v=1" alt="Tokyo poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Tokyo</h3>
+      <p>Tokyo Shibuya cityscape design.</p>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$5.00</span>
+      <a class="cta" href="https://payhip.com/b/NmUf3" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
   <article class="shop-card rise">
     <a class="shop-shot" href="https://payhip.com/b/C8h2b" target="_blank" rel="noopener">
       <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/blue-orchid.webp?v=2" alt="Blue Orchid poster"></span>
@@ -359,22 +411,6 @@ html.touch .shop-tag{opacity:1;}
     <div class="shop-foot">
       <span class="shop-price">A$5.00</span>
       <a class="cta" href="https://payhip.com/b/C8h2b" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <article class="shop-card rise">
-    <a class="shop-shot" href="https://payhip.com/b/3p7sL" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/comerightback-series.webp?v=1" alt="Come Right Back series poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Come Right Back &mdash; series</h3>
-      <p>Both designs together.</p>
-      <a class="shop-deal" href="https://payhip.com/b/3p7sL" target="_blank" rel="noopener">&#9733; save A$3</a>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$7.00</span>
-      <a class="cta" href="https://payhip.com/b/3p7sL" target="_blank" rel="noopener">buy &#8594;</a>
     </div>
   </article>
 
@@ -411,39 +447,6 @@ html.touch .shop-tag{opacity:1;}
   </article>
 
   <article class="shop-card rise">
-    <a class="shop-shot" href="https://payhip.com/b/NmUf3" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/tokyo.webp?v=1" alt="Tokyo poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Tokyo</h3>
-      <p>Tokyo Shibuya cityscape design.</p>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$5.00</span>
-      <a class="cta" href="https://payhip.com/b/NmUf3" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <span class="shop-break" aria-hidden="true"></span>
-
-  <article class="shop-card rise s-start s-row">
-    <a class="shop-shot" href="https://payhip.com/b/ubaBm" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/flora-series.webp?v=2" alt="Flora  series poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Flora &mdash; series</h3>
-      <p>Both floral designs together &mdash; Orchidaceae and Rosaceae.</p>
-      <a class="shop-deal" href="https://payhip.com/b/ubaBm" target="_blank" rel="noopener">&#9733; save A$3</a>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$7.00</span>
-      <a class="cta" href="https://payhip.com/b/ubaBm" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <article class="shop-card rise s-row">
     <a class="shop-shot" href="https://payhip.com/b/JYSyO" target="_blank" rel="noopener">
       <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/orchidaceae.webp?v=2" alt="Orchidaceae poster"></span>
       <span class="shop-tag">digital download</span>
@@ -459,7 +462,7 @@ html.touch .shop-tag{opacity:1;}
     </div>
   </article>
 
-  <article class="shop-card rise s-end s-row">
+  <article class="shop-card rise">
     <a class="shop-shot" href="https://payhip.com/b/8syui" target="_blank" rel="noopener">
       <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/rosaceae.webp?v=2" alt="Rosaceae poster"></span>
       <span class="shop-tag">digital download</span>
@@ -475,23 +478,7 @@ html.touch .shop-tag{opacity:1;}
     </div>
   </article>
 
-  <article class="shop-card rise s-start s-row">
-    <a class="shop-shot" href="https://payhip.com/b/U4Qes" target="_blank" rel="noopener">
-      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/wearing-a-mask-series.webp?v=2" alt="Wearing A Mask  series poster"></span>
-      <span class="shop-tag">digital download</span>
-    </a>
-    <div class="shop-body">
-      <h3>Wearing A Mask &mdash; series</h3>
-      <p>Both mask designs together.</p>
-      <a class="shop-deal" href="https://payhip.com/b/U4Qes" target="_blank" rel="noopener">&#9733; save A$3</a>
-    </div>
-    <div class="shop-foot">
-      <span class="shop-price">A$7.00</span>
-      <a class="cta" href="https://payhip.com/b/U4Qes" target="_blank" rel="noopener">buy &#8594;</a>
-    </div>
-  </article>
-
-  <article class="shop-card rise s-row">
+  <article class="shop-card rise">
     <a class="shop-shot" href="https://payhip.com/b/7ySHi" target="_blank" rel="noopener">
       <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/wearing-a-mask-1.webp?v=2" alt="Wearing A Mask I poster"></span>
       <span class="shop-tag">digital download</span>
@@ -507,7 +494,7 @@ html.touch .shop-tag{opacity:1;}
     </div>
   </article>
 
-  <article class="shop-card rise s-end s-row">
+  <article class="shop-card rise">
     <a class="shop-shot" href="https://payhip.com/b/Y59E2" target="_blank" rel="noopener">
       <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/wearing-a-mask-2.webp?v=2" alt="Wearing A Mask II poster"></span>
       <span class="shop-tag">digital download</span>
@@ -520,6 +507,93 @@ html.touch .shop-tag{opacity:1;}
     <div class="shop-foot">
       <span class="shop-price">A$5.00</span>
       <a class="cta" href="https://payhip.com/b/Y59E2" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/sk0OP" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/sea-dragon-mermaid.webp?v=2" alt="Sea Dragon Mermaid poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Sea Dragon Mermaid</h3>
+      <p>Leafy sea dragon mermaid illustration.</p>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$5.00</span>
+      <a class="cta" href="https://payhip.com/b/sk0OP" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+</div>
+</section>
+
+<section class="sec shop-bundles">
+<h2>Bundles</h2>
+<p class="subnote rise">Sets and series at a lower price than buying each print on its own.</p>
+<div class="shop-grid">
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/M9uEd" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/orchid-bundle.webp?v=2" alt="Orchid  botanical set poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Orchid &mdash; botanical set</h3>
+      <p>All four botanical designs &mdash; Orchidaceae, Rosaceae, Japanese Orchid and Blue Orchid.</p>
+      <a class="shop-deal" href="https://payhip.com/b/M9uEd" target="_blank" rel="noopener">&#9733; save A$10</a>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$10.00</span>
+      <a class="cta" href="https://payhip.com/b/M9uEd" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/3p7sL" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/comerightback-series.webp?v=1" alt="Come Right Back series poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Come Right Back &mdash; series</h3>
+      <p>Both designs together.</p>
+      <a class="shop-deal" href="https://payhip.com/b/3p7sL" target="_blank" rel="noopener">&#9733; save A$3</a>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$7.00</span>
+      <a class="cta" href="https://payhip.com/b/3p7sL" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/ubaBm" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/flora-series.webp?v=2" alt="Flora  series poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Flora &mdash; series</h3>
+      <p>Both floral designs together &mdash; Orchidaceae and Rosaceae.</p>
+      <a class="shop-deal" href="https://payhip.com/b/ubaBm" target="_blank" rel="noopener">&#9733; save A$3</a>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$7.00</span>
+      <a class="cta" href="https://payhip.com/b/ubaBm" target="_blank" rel="noopener">buy &#8594;</a>
+    </div>
+  </article>
+
+  <article class="shop-card rise">
+    <a class="shop-shot" href="https://payhip.com/b/U4Qes" target="_blank" rel="noopener">
+      <span class="shop-mount"><img loading="lazy" decoding="async" src="shop/wearing-a-mask-series.webp?v=2" alt="Wearing A Mask  series poster"></span>
+      <span class="shop-tag">digital download</span>
+    </a>
+    <div class="shop-body">
+      <h3>Wearing A Mask &mdash; series</h3>
+      <p>Both mask designs together.</p>
+      <a class="shop-deal" href="https://payhip.com/b/U4Qes" target="_blank" rel="noopener">&#9733; save A$3</a>
+    </div>
+    <div class="shop-foot">
+      <span class="shop-price">A$7.00</span>
+      <a class="cta" href="https://payhip.com/b/U4Qes" target="_blank" rel="noopener">buy &#8594;</a>
     </div>
   </article>
 
@@ -552,13 +626,14 @@ html.touch .shop-tag{opacity:1;}
   <p class="lb-cap"></p>
 </div>
 
-<script src="redesign-shared.js?v=78"></script>
-<script src="shared/vine-engine.js?v=1"></script>
+<script src="redesign-shared.js?v=84"></script>
+<script src="shared/vine-engine.js?v=8"></script>
 <script>[].forEach.call(document.querySelectorAll('.page-hero .herovine'),function(cv){ window.growVine(cv); });</script>
 <!-- the homepage's typing section titles, same script -->
 <script src="shared/typewriter-redesign.js?v=1"></script>
 <script>window.TRAIL_RGB=getComputedStyle(document.documentElement).getPropertyValue('--trail').trim()||'194,56,28';</script>
 <script src="shared/cursor-trail.js?v=5"></script>
-<script src="shared/about-site.js?v=12"></script>
+<script src="shared/about-site.js?v=16"></script>
+<script src="shared/scroll-drift.js?v=2"></script>
 </body>
 </html>

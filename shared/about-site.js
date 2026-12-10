@@ -11,7 +11,7 @@
     'background:none;border:1px solid var(--accent);cursor:pointer;'+
     'width:19px;height:19px;border-radius:50%;flex:0 0 auto;'+
     'display:inline-flex;align-items:center;justify-content:center;'+
-    'font-family:\'Space Mono\',monospace;font-weight:700;font-size:11px;line-height:1;'+
+    'font-family:\'Inter\',system-ui,sans-serif;font-weight:700;font-size:11px;line-height:1;'+
     'color:var(--accent);padding:0;margin-left:-7px;'+
     'align-self:center;position:relative;top:3px;'+
     'transition:transform 0.25s ease,background 0.25s ease,color 0.25s ease;}'+
@@ -44,25 +44,25 @@
   '#about-overlay{'+
     'position:fixed;inset:0;z-index:10000;'+
     'display:flex;align-items:center;justify-content:center;padding:24px;'+
-    'background:rgba(20,10,8,0.72);'+
+    'background:rgba(84,33,7,0.74);'+
     'opacity:0;pointer-events:none;transition:opacity 0.4s ease;}'+
   '#about-overlay.open{opacity:1;pointer-events:auto;}'+
   '#about-box{'+
     'position:relative;display:flex;flex-direction:column;'+
     'width:min(620px,92vw);max-height:min(78vh,720px);'+
     'background:var(--cream);border:1px solid var(--hair);'+
-    'box-shadow:14px 14px 40px rgba(0,0,0,0.35);'+
+    'box-shadow:14px 14px 40px rgba(84,33,7,0.35);'+
     'padding:30px 6px 24px 30px;}'+
   '#about-close{'+
     'position:absolute;top:4px;right:12px;background:none;border:none;cursor:pointer;'+
-    'color:var(--accent);font-family:\'Space Mono\',monospace;font-size:22px;line-height:1;padding:6px;z-index:2;}'+
+    'color:var(--accent);font-family:\'Inter\',system-ui,sans-serif;font-size:22px;line-height:1;padding:6px;z-index:2;}'+
   '#about-box .tip-h{text-align:left;margin-bottom:4px;padding-right:30px;}'+
   /* the body is what scrolls — the heading and close stay put */
   '#about-body{'+
     'overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;'+
     'padding:10px 24px 4px 0;margin-top:6px;}'+
   '#about-body h4{'+
-    'font-family:\'Space Mono\',monospace;font-weight:700;'+
+    'font-family:\'Inter\',system-ui,sans-serif;font-weight:700;'+
     'font-size:10.5px;letter-spacing:0.24em;text-transform:uppercase;'+
     'color:var(--accent);margin:20px 0 8px;}'+
   '#about-body h4:first-child{margin-top:0;}'+
