@@ -11,3 +11,24 @@
 
 https://ameliab-portfolio.netlify.app/*   https://ameliabobbin.com/:splat   301!
 http://ameliab-portfolio.netlify.app/*    https://ameliabobbin.com/:splat   301!
+
+# ── Dec 2026: the new layout (in /v2) is the main site ──
+# The original design's files are still at the top level, untouched. These
+# rules send visitors to the new version of each page; the original stays
+# viewable under /original/ (e.g. /original/index.html).
+# TO GO BACK to the original design as the main site: delete everything from
+# the "Dec 2026" line above down to the end of this file, and push.
+/original/*               /:splat                        200
+/                         /v2/index.html                 302!
+/index.html               /v2/index.html                 302!
+/extras.html              /v2/extras.html                302!
+/commissioned-works.html  /v2/commissioned-works.html    302!
+/drawings.html            /v2/drawings.html              302!
+/media.html               /v2/media.html                 302!
+/shortfilm.html           /v2/media.html                 302!
+/photography.html         /v2/media.html                 302!
+/coding.html              /v2/coding.html                302!
+/fonts.html               /v2/fonts.html                 302!
+/drafts.html              /v2/drafts.html                302!
+/design-cv.html           /v2/design-cv.html             302!
+/shop.html                /v2/shop.html                  302!

@@ -4,7 +4,7 @@ Run from anywhere:  python3 v2/_build.py   (reads ../*.html, writes v2/*.html)""
 import re, os, html
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-V = '71'
+V = '72'
 
 def rd(n): return open(os.path.join(ROOT, n), encoding='utf-8').read()
 def strip_tags(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()
@@ -378,7 +378,7 @@ def dcard(href, lap, ph, num, when, note, big=False):
 OLD = [('aug-2026-redesign', 'late august 2026', 'redesign launch'), ('aug-2026', 'august 2026', 'last of the first design'), ('jun-2026', 'june 2026', ''),
        ('apr-2026', 'april 2026', ''), ('mar-2026', 'march 2026', ''), ('oct-2025', 'october 2025', 'the first one')]
 latest = dcard('index.html', 'media/thumb-v2.webp', 'media/thumb-v2-phone.webp', '08', 'december 2026', 'this version — newest', True) \
-       + dcard('../index.html', '../drafts/thumbs/current.webp', '../drafts/thumbs/current-phone.webp', '07', 'september – december 2026', 'the original design', True)
+       + dcard('../original/index.html', '../drafts/thumbs/current.webp', '../drafts/thumbs/current-phone.webp', '07', 'september – december 2026', 'the original design', True)
 older = ''.join(dcard(f'../drafts/{sl}/index.html', f'../drafts/thumbs/{sl}.webp', f'../drafts/thumbs/{sl}-phone.webp', n2(6 - i), when, note) for i, (sl, when, note) in enumerate(OLD))
 body = hero('bottom', '09', ['web', 'development'], 'Every main version of this site, from the first one in October 2025 to today. Open any draft to browse the whole site exactly as it was.', None) \
      + '<main><section class="sec">' + sec_top(1, 'latest', '02 versions') + f'<div class="drafts two">{latest}</div></section>' \
