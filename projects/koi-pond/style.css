@@ -1,0 +1,252 @@
+@font-face {
+  font-family: "Source Code Pro";
+  src: local("Source Code Variable"), local("Source Code Pro"), url("fonts/SourceCodePro-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  src: url("fonts/SourceCodePro-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  --paper: #e7e2d6;
+  --ink: #171512;
+  --dim: #6f6a60;
+  --red: #d8371f;
+  --rule: rgba(23, 21, 18, 0.28);
+  --type: "Source Code Pro", "Source Code Variable", "Courier New", monospace;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  --m: clamp(14px, 2vw, 28px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--type);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+body {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0 var(--m);
+}
+
+[lang="ja"] { font-family: var(--mincho); letter-spacing: 0.12em; text-transform: none; }
+
+p, h1, h2 { margin: 0; font-weight: 400; }
+
+/* ---------- top strip ---------- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 20px;
+  padding: 12px 0 10px;
+  white-space: nowrap;
+}
+
+.brand { display: flex; align-items: baseline; gap: 12px; }
+.brand .jp { font-size: 15px; color: var(--red); }
+header p:nth-child(2) { color: var(--dim); }
+
+/* ---------- the pond ---------- */
+#panel {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #181816;
+}
+
+#pond {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vertical {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 10px;
+  writing-mode: vertical-rl;
+  color: #f4eee2;
+  font-size: clamp(16px, 2vw, 26px);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.vertical span + span { font-size: 0.6em; opacity: 0.75; padding-top: 0.3em; }
+
+#caption {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  color: #f4eee2;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* small mirrored webcam preview, only while hand tracking is on */
+#cam {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 124px;
+  transform: scaleX(-1);
+  filter: grayscale(1) contrast(1.1);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+#cam.on { opacity: 0.6; }
+
+/* ---------- bottom strip ---------- */
+footer {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(18px, 3vw, 48px);
+  padding: 12px 0 14px;
+}
+
+h1 {
+  flex: none;
+  margin-top: -0.62em;          /* the headline bites into the photograph */
+  margin-right: auto;
+  font-size: clamp(44px, 6.6vw, 104px);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  text-transform: lowercase;
+  color: var(--red);
+  position: relative;
+  pointer-events: none;
+}
+
+footer section { flex: none; min-width: 0; }
+footer section.wide { flex: 0 1 auto; }
+
+h2 {
+  padding-bottom: 5px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--dim);
+}
+
+h2 span { color: var(--ink); margin-right: 4px; }
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.list { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+
+.list button::before { content: "↗"; display: inline-block; width: 1.4em; color: var(--rule); }
+.list button:hover,
+.list button:focus-visible,
+.list button.on { color: var(--red); outline: none; }
+.list button.on::before { color: var(--red); }
+
+#scenes { display: flex; gap: 8px; }
+
+#scenes button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: clamp(44px, 5.2vw, 76px);
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+#scenes img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  margin-bottom: 3px;
+  filter: grayscale(1) contrast(1.15);
+  transition: filter 0.3s;
+}
+
+#scenes span + span { color: var(--dim); }
+#scenes button:hover img,
+#scenes button:focus-visible img,
+#scenes button.on img { filter: none; }
+#scenes button:focus-visible { outline: none; }
+#scenes button.on { color: var(--red); box-shadow: 0 2px 0 var(--red); }
+
+#hint {
+  max-width: 21em;
+  margin-top: 8px;
+  color: var(--dim);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* ---------- drawn layers ---------- */
+#text, #gl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+}
+
+/* a soft dark halo keeps the words readable over the photograph */
+#text { filter: drop-shadow(0 0 2.5px rgba(8, 8, 6, 0.95)); }
+
+#handDot {
+  position: fixed;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--red);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+#handDot.on { opacity: 0.9; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 760px) {
+  header p:nth-child(2) { display: none; }
+  footer { flex-wrap: wrap; }
+  h1 { width: 100%; }
+}

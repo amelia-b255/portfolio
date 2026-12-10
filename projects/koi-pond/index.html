@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koi Pond</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <p class="brand"><span class="jp" lang="ja">愛してる</span><span>I love you — koi pond</span></p>
+  <p>An interactive type study</p>
+  <p id="sceneLabel">N°01 — 昼 day</p>
+</header>
+
+<main id="panel">
+  <canvas id="pond" aria-hidden="true"></canvas>
+  <div class="vertical" lang="ja" aria-hidden="true">
+    <span>愛してる</span>
+    <span id="sceneJp">昼</span>
+  </div>
+  <p id="caption" aria-hidden="true">01 / 06</p>
+  <video id="cam" playsinline muted aria-hidden="true"></video>
+</main>
+
+<footer>
+  <h1>i love<br>you.</h1>
+  <section>
+    <h2><span lang="ja">魚</span> Fish</h2>
+    <div id="fishes" class="list"></div>
+  </section>
+  <section class="wide">
+    <h2><span lang="ja">池</span> Pond</h2>
+    <div id="scenes"></div>
+  </section>
+  <section>
+    <h2><span lang="ja">手</span> Hand</h2>
+    <div class="list"><button id="hand">hand tracking: off</button></div>
+    <p id="hint">move the cursor — the fish follows</p>
+  </section>
+</footer>
+
+<!-- the words and the fish are drawn over the whole page, so the fish can leave the pond -->
+<canvas id="text" aria-hidden="true"></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="handDot" aria-hidden="true"></div>
+<article id="sr" class="sr-only"></article>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
