@@ -30,10 +30,11 @@ setTimeout(function(){$$('.hero .rv,.hero .clip,.hero .lines,.home-hero .rv,.hom
 
 /* lightbox: picture only */
 var lb=document.createElement('div');lb.className='lb';
-lb.innerHTML='<button class="x">close ×</button><button class="p">←</button><button class="n">→</button><img alt="">';
+lb.innerHTML='<button class="x">close ×</button><button class="p">←</button><button class="n">→</button><img alt=""><p class="lbcap"></p>';
 document.body.appendChild(lb);
 var lbImg=$('img',lb),lbSet=[],lbI=0;
-function showLB(){var it=lbSet[lbI];lbImg.src=it.full||it.src;lbImg.alt=it.alt||'';}
+/* the enlarged view keeps the piece's title and its original description */
+function showLB(){var it=lbSet[lbI];lbImg.src=it.full||it.src;lbImg.alt=it.alt||'';var c=$('.lbcap',lb);c.textContent='';if(it.d){var b=document.createElement('b');b.textContent=it.alt||'';c.appendChild(b);c.appendChild(document.createTextNode(it.d));}c.style.display=it.d?'':'none';}
 function openLB(set,i){lbSet=set;lbI=i;showLB();lb.classList.add('on');}
 function closeLB(){lb.classList.remove('on');}
 function stepLB(d){if(!lbSet.length)return;lbI=(lbI+d+lbSet.length)%lbSet.length;showLB();}
@@ -42,7 +43,7 @@ lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbImg)close
 addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='ArrowRight')stepLB(1);if(e.key==='ArrowLeft')stepLB(-1);});
 var tx=null;lb.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
 lb.addEventListener('touchend',function(e){if(tx===null)return;var d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)stepLB(d<0?1:-1);tx=null;});
-function imgItem(im){return {src:im.getAttribute('src'),full:im.getAttribute('data-full'),alt:im.alt};}
+function imgItem(im){return {src:im.getAttribute('src'),full:im.getAttribute('data-full'),alt:im.alt,d:im.getAttribute('data-d')||''};}
 /* any [data-lb] group: figures inside open the viewer */
 $$('[data-lb]').forEach(function(g){
   var figs=$$('figure',g);var set=figs.map(function(f){return imgItem($('img',f));});
@@ -70,6 +71,10 @@ $$('.strip').forEach(function(s){
   }
   stage.addEventListener('load',size);addEventListener('resize',size);size();
   document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.views'))setTimeout(size,30);});
+  /* sections spanning two years: the year shown follows the piece on display; gallery view shows the full range */
+  var yEl=s.closest('.sec')?s.closest('.sec').querySelector('.secyear'):null;
+  function year(){if(!yEl)return;var b=btns[cur],vis=!!s.offsetParent;yEl.textContent=(vis&&b&&b.dataset.y)?b.dataset.y:yEl.dataset.default;}
+  year();document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.views'))setTimeout(year,40);});
   function fill(b,i){stage.src=b.dataset.src;stage.alt=b.dataset.t||'';if(t)t.textContent=b.dataset.t||'';if(d)d.innerHTML=b.dataset.d||'';if(c)c.textContent=('0'+(i+1)).slice(-2)+' / '+('0'+btns.length).slice(-2);}
   /* phone: the picture slides off and the next slides in from the side, like a social-media carousel */
   function slide(b,i,dir){
@@ -81,7 +86,7 @@ $$('.strip').forEach(function(s){
     },200);
   }
   function go(i,dir){
-    var raw=i;i=(i+btns.length)%btns.length;if(i===cur)return;if(!dir)dir=raw>cur?1:-1;cur=i;var b=btns[i];
+    var raw=i;i=(i+btns.length)%btns.length;if(i===cur)return;if(!dir)dir=raw>cur?1:-1;cur=i;var b=btns[i];year();
     btns.forEach(function(x){x.classList.toggle('on',x===b);});
     var th0=b.parentNode;th0.scrollTo({left:b.offsetLeft-th0.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});
     if(PH.matches){slide(b,i,dir);return;}
@@ -183,13 +188,13 @@ if(sc&&!REDUCED){(function(){
   new IntersectionObserver(function(e){vis=e[0].isIntersecting;}).observe(sc);
   var t=0;
   (function loop(){requestAnimationFrame(loop);if(!vis)return;t+=0.012;
-    var r=sc.getBoundingClientRect(),mx=P.x-r.left,my=P.y-r.top,R=46,cvx=Math.max(-18,Math.min(18,P.vx));
+    var r=sc.getBoundingClientRect(),mx=P.x-r.left,my=P.y-r.top,R=96,cvx=Math.max(-34,Math.min(34,P.vx));
     ctx.clearRect(0,0,W,H);ctx.lineWidth=1;
     for(var i=0;i<S.length;i++){var s=S[i],seg=s.len/(K-1);
       /* hair: the cursor drags strands the way it is moving, tips more than roots, then they settle */
       for(var j=1;j<K;j++){var w=j/(K-1),y=j*seg,x=s.x+s.o[j],dx=x-mx,dy=y-my,d2=dx*dx+dy*dy,f=0;
-        if(d2<R*R&&cvx!==0){var q=1-Math.sqrt(d2)/R;f=cvx*0.85*q*(0.25+0.75*w);}
-        var rest=0,lim=3+w*30;
+        if(d2<R*R){var q=1-Math.sqrt(d2)/R;f=cvx*1.5*q*(0.25+0.75*w)+(dx<0?-1:1)*q*q*0.9*(0.25+0.75*w);}
+        var rest=0,lim=3+w*48;
         s.v[j]+=f+(rest-s.o[j])*(0.03+0.04*(1-w))+(s.o[j-1]-s.o[j])*0.08;s.v[j]*=0.8;s.o[j]+=s.v[j];if(Math.abs(s.o[j])<0.02&&Math.abs(s.v[j])<0.02){s.o[j]=0;s.v[j]=0;}
         if(s.o[j]>lim){s.o[j]=lim;s.v[j]=0;}if(s.o[j]<-lim){s.o[j]=-lim;s.v[j]=0;}}
       ctx.beginPath();ctx.moveTo(s.x,0);

@@ -4,7 +4,7 @@ Run from anywhere:  python3 v2/_build.py   (reads ../*.html, writes v2/*.html)""
 import re, os, html
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-V = '72'
+V = '85'
 
 def rd(n): return open(os.path.join(ROOT, n), encoding='utf-8').read()
 def strip_tags(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()
@@ -15,9 +15,9 @@ def up(p):
     return '../' + p
 def n2(i): return '%02d' % i
 
-MENU = [('index.html', 'home'), ('extras.html', 'posters &amp; print'), ('commissioned-works.html', 'commissioned'),
-        ('drawings.html', 'illustration'), ('coding.html', 'coding'), ('media.html', 'film &amp; photo'),
-        ('fonts.html', 'typography'), ('shop.html', 'shop'), ('drafts.html', 'web development'), ('design-cv.html', 'cv')]
+MENU = [('index.html', 'home'), ('commissioned-works.html', 'commissioned'), ('extras.html', 'posters &amp; print'),
+        ('coding.html', 'coding'), ('media.html', 'film &amp; photo'),
+        ('fonts.html', 'typography'), ('shop.html', 'shop'), ('design-cv.html', 'cv')]
 
 def shell(fname, title, theme, body, extra_head=''):
     items = ''.join('<li><a href="%s">%s</a></li>' % (h, t) for h, t in MENU)
@@ -98,7 +98,9 @@ def parse_sec(s):
     m = re.search(r'<h2[^>]*>(.*?)</h2>', s, re.S); d['title'] = strip_tags(m.group(1)) if m else ''
     d['notes'] = [strip_tags(x) for x in re.findall(r'<p class="subnote[^"]*"[^>]*>(.*?)</p>', s, re.S)]
     figs, vids = [], []
-    for f in re.findall(r'<figure[^>]*>(.*?)</figure>', s, re.S):
+    yrs = [(m.start(), strip_tags(m.group(1))) for m in re.finditer(r'<p class="yr-head">(.*?)</p>', s, re.S)]
+    for fm in re.finditer(r'<figure[^>]*>(.*?)</figure>', s, re.S):
+        f = fm.group(1); yr = ([y for pos, y in yrs if pos < fm.start()] or [''])[-1]
         v = re.search(r'<video[^>]*poster="([^"]*)"[^>]*>\s*<source src="([^"]*)"', f, re.S)
         tt = re.search(r'<b class="t">(.*?)</b>', f, re.S)
         dd = re.search(r'<span class="d">(.*)</span>\s*</figcaption>', f, re.S)
@@ -112,7 +114,7 @@ def parse_sec(s):
         if not im: continue
         full = re.search(r'data-full="([^"]*)"', im.group(0)); alt = re.search(r'alt="([^"]*)"', im.group(0))
         figs.append({'src': im.group(1), 'full': full.group(1) if full else '', 't': strip_tags(tt.group(1)) if tt else (alt.group(1) if alt else ''),
-                     'd': dtxt, 'buy': buy.group(1) if buy else ''})
+                     'd': dtxt, 'buy': buy.group(1) if buy else '', 'yr': yr})
     for v in re.findall(r'<div class="vidwrap[^"]*">\s*<video[^>]*poster="([^"]*)"[^>]*>\s*<source src="([^"]*)"[^>]*>.*?</video>\s*<p>(.*?)</p>', s, re.S):
         vids.append({'poster': v[0], 'src': v[1], 't': strip_tags(v[2]), 'd': '', 'wide': True})
     d['figs'], d['vids'] = figs, vids
@@ -120,7 +122,7 @@ def parse_sec(s):
     rest = re.sub(r'<figure.*?</figure>', '', s, flags=re.S)
     rest = re.sub(r'<div class="vidwrap.*?</video>\s*<p>.*?</p>', '', rest, flags=re.S)
     rest = re.sub(r'<div class="demo .*?<div class="code-view".*?</div>\s*</div>', '', rest, flags=re.S)
-    ps = [p for p in re.findall(r'<p(?![^>]*subnote)[^>]*>(.*?)</p>', rest, re.S) if strip_tags(p)]
+    ps = [p for p in re.findall(r'<p(?![^>]*subnote)(?![^>]*yr-head)[^>]*>(.*?)</p>', rest, re.S) if strip_tags(p)]
     ps = [re.sub(r'<(?!/?b\b)[^>]+>', '', p).strip() for p in ps]
     lis = [strip_tags(x) for x in re.findall(r'<li>(.*?)</li>', rest, re.S)]
     d['ps'], d['lis'] = ps, lis
@@ -155,22 +157,25 @@ def two(a_html, b_html, default):
     return f'<div class="view" data-view="a"{"" if default == "a" else " hidden"}>{a_html}</div><div class="view" data-view="b"{"" if default == "b" else " hidden"}>{b_html}</div>'
 
 def lead(d):
-    note = ''.join('<p class="note rv">%s</p>' % esc(n) for n in d['notes'])
+    hasy = any(f.get('yr') for f in d['figs'])
+    note = ''.join(('<p class="note rv secyear" data-default="%s">%s</p>' % (esc(n), esc(n))) if (hasy and k == 0) else '<p class="note rv">%s</p>' % esc(n) for k, n in enumerate(d['notes']))
     pr = prose_html(d)
     if not note and not pr: return ''
     return f'<div class="pgrid">{note or "<span></span>"}<div class="prose rv">{more(pr)}</div></div>'
 
 def L_strip(d):
     f0 = d['figs'][0]; n = len(d['figs'])
-    th = ''.join('<button type="button" class="%s" data-n="%s" data-src="%s" data-full="%s" data-t="%s" data-d="%s"><img loading="lazy" src="%s" alt=""></button>' % (
-        'on' if i == 0 else '', n2(i + 1), up(f['src']), up(f['full']) if f['full'] else '', esc(f['t']), html.escape(cap_d(f), quote=True), up(f['src'])) for i, f in enumerate(d['figs']))
+    th = ''.join('<button type="button" class="%s" data-n="%s" data-src="%s" data-full="%s" data-t="%s" data-d="%s" data-y="%s"><img loading="lazy" src="%s" alt=""></button>' % (
+        'on' if i == 0 else '', n2(i + 1), up(f['src']), up(f['full']) if f['full'] else '', esc(f['t']), html.escape(cap_d(f), quote=True), f.get('yr', ''), up(f['src'])) for i, f in enumerate(d['figs']))
     return f'''<div class="strip rv"><div class="info"><span class="c mono mute">01 / {n2(n)}</span><div class="t">{esc(f0['t'])}</div><p class="d prose" style="max-width:34ch;font-size:14px">{cap_d(f0)}</p><div class="nav mono"><button type="button" class="prev" aria-label="Previous">←</button><button type="button" class="next" aria-label="Next">→</button><span class="mute">arrow keys or two-finger swipe</span></div></div>
 <div class="stage"><img src="{up(f0['src'])}" alt="{esc(f0['t'])}"></div><div class="thumbs">{th}</div></div>'''
 
 def fig(f, i, cap=True):
-    c = f'<figcaption class="cap mono"><span>{esc(f["t"])}</span><span class="mute">{n2(i+1)}</span></figcaption>' if cap else ''
+    dd = f'<span class="cd">{esc(f["d"])}</span>' if f.get('d') else ''
+    c = f'<figcaption class="cap mono"><span>{esc(f["t"])}</span><span class="mute">{n2(i+1)}</span>{dd}</figcaption>' if cap else ''
     full = f' data-full="{up(f["full"])}"' if f['full'] else ''
-    return f'<figure data-n="{n2(i+1)}"><img loading="lazy" src="{up(f["src"])}"{full} alt="{esc(f["t"])}">{c}</figure>'
+    dat = f' data-d="{html.escape(html.unescape(f["d"]), quote=True)}"' if f.get('d') else ''
+    return f'<figure data-n="{n2(i+1)}"><img loading="lazy" src="{up(f["src"])}"{full}{dat} alt="{esc(f["t"])}">{c}</figure>'
 
 def L_rail(d, i):
     note = ''.join('<p class="note">%s</p>' % esc(n) for n in d['notes'])
@@ -192,6 +197,7 @@ def L_mosaic(d):
     word = ws[0]
     if len(ws) > 1 and ws[1] not in ('of', 'the', 'and', 'a') and len(ws[0] + ws[1]) <= 11: word = ws[0] + ' ' + ws[1]
     if d['title'].lower().startswith(('son of the cheese', 'new york')): word = 'cheese'
+    if d['title'].lower().startswith('trail of crumbs'): word = 'trail of crumbs'
     word = esc(word)
     return f'''<div class="mosaic"><div class="vt side">{word}<span class="acc">.</span></div><div class="cols{' rowgrid' if d['title'].strip().lower() in ROW_GALLERY else ''}{' small' if d['title'].strip().lower() in SMALL_GALLERY else ''}" data-lb>{''.join(fig(f, k).replace('<figure', '<figure class="rv"%s' % ratio(f['src']), 1) for k, f in enumerate(d['figs']))}</div></div>'''
 
@@ -201,7 +207,7 @@ def L_sheet(d):
 def L_split(d, i, flip):
     f = d['figs'][0]; full = f' data-full="{up(f["full"])}"' if f['full'] else ''
     note = ''.join('<p class="note">%s</p>' % esc(n) for n in d['notes'])
-    return f'''<div class="splitrow{' flip' if flip else ''}"><div class="panel"><span class="mono">( {n2(i)} )</span><h3 class="lines">{lines([esc(x.strip()) for x in d['title'].split('—')])}</h3><div>{note}<div class="prose" style="margin-top:12px">{prose_html(d)}</div><p class="mono" style="margin-top:10px">{esc(f['t'])} — {esc(f['d'])}</p></div></div>
+    return f'''<div class="splitrow{' flip' if flip else ''}"><div class="panel"><span class="mono">( {n2(i)} )</span><h3 class="lines">{lines([esc(x.strip()) for x in d['title'].split('—')])}</h3><div>{note}<div class="prose" style="margin-top:12px">{prose_html(d)}</div><p class="mono" style="margin-top:10px">{esc(f['t'])}{(' — ' + esc(f['d'])) if f['d'] else ''}</p></div></div>
 <div class="pic clip" data-zoom><img loading="lazy" src="{up(f['src'])}"{full} alt="{esc(f['t'])}"></div></div>'''
 
 POSTERS = {'shortfilm/film-poster.webp': 'media/film-cover.jpg'}
@@ -223,7 +229,7 @@ def L_demo(d):
 GALLERY_ONLY = {'anti-design', 'icon collection'}
 SMALL_GALLERY = {'icon collection'}
 ROW_GALLERY = {'unused designs'}
-HIDE_FIGS = ['kompactus-display2']
+HIDE_FIGS = ['kompactus-display2', 'tram/latin1-']
 
 def render_sections(secs, offset=0):
     out = []; k = 0; pend = None
@@ -232,7 +238,7 @@ def render_sections(secs, offset=0):
             out[pend[0]] = out[pend[0]][:-len('</section>')] + pend[1] + '</section>'
     for i, s in enumerate(secs, 1):
         flush(); pend = None
-        d = parse_sec(s)
+        d = s if isinstance(s, dict) else parse_sec(s)
         d['figs'] = [f for f in d['figs'] if not any(x in f['src'] for x in HIDE_FIGS)]
         n = len(d['figs'])
         if d['links']:
@@ -295,15 +301,49 @@ def write(name, s):
 
 # ── gallery pages ──
 PAGES = [
- ('extras.html', 'Posters & Print', '', 'side', '01', ['posters', '&amp; print'], 'Poster series, magazine layouts, packaging design, and other print work.', 'extras/japanese-cover.webp', '', 0,
-  [('posters', ''), ('print', 'o'), ('magazine', 's'), ('packaging', ''), ('anti-design', 'o')]),
- ('commissioned-works.html', 'Commissioned Works', 't-blue', 'cover', '02', ['commissioned', 'works'], 'Campaigns, event posters and brand work made for clients.', 'tram/slope-fullscreen.webp', '1st place — CMET competition 2025', 1,
+ ('commissioned-works.html', 'Commissioned Works', 't-blue', 'cover', '01', ['commissioned', 'works'], 'Campaigns, event posters and brand work made for clients.', 'v2/media/commissioned-cover.webp', '1st place — CMET competition 2025', 1,
   [('light rail', ''), ('gang gang', 'o'), ('son of the cheese', 's'), ('kompactus', ''), ('sojourn', 'o')]),
- ('drawings.html', 'Illustration', 't-pink', 'bottom', '03', ['illustration'], 'Digital illustration, character design, t-shirt artwork, and personal creative work.', None, '', 0,
-  [('orchids', 's'), ('characters', ''), ('t-shirts', 'o'), ('icons', ''), ('digital camera', 'o')]),
- ('media.html', 'Film & Photo', 't-dark', 'cover', '05', ['film', '&amp; photo'], 'A short film and a photography prize.', ('video', 'media/hero-loop.mp4', 'media/hero-loop.jpg'), '', 1,
-  [('short film', ''), ('stills', 'o'), ('photography', 's'), ('fashion', ''), ('gang gang', 'o')]),
+ ('extras.html', 'Posters & Print', '', 'side', '02', ['posters', '&amp; print'], 'Posters, illustration and packaging. These are all personal projects, not commissions.', 'extras/japanese-cover.webp', '', 0,
+  [('posters', ''), ('print', 'o'), ('illustration', 's'), ('packaging', ''), ('anti-design', 'o')]),
+ ('media.html', 'Film & Photo', 't-dark', 'cover', '04', ['film', '&amp; photo'], 'A short film and a photography prize.', ('video', 'media/hero-loop.mp4', 'media/hero-loop.jpg'), '', 1,
+  [('short film', ''), ('stills', 'o'), ('photography', 's'), ('gang gang', 'o')]),
 ]
+
+# ── v2-only edits to the content (the original pages are the source and are left as they are) ──
+CUT = {'tora', 'how to train your dragon', 'dog tag freestyle (dark)', 'sunday (1994)', '27a pitfield st',
+       'sometimes i believe in god (sometimes i believe in me)', 'pinkpantheress', 'bang bang kiss kiss', 'poppies', 'waco texas',
+       'why wait for the best, when i could have you?', 'joost klein', 'luchtballon', 'language', 'lana', 'the smiths', 'erykah badu', 'all is full of love'}
+CUT_ORCHID = {'私の蘭の花', '私の蘭の花 - blue', 'orchid poster', 'landscape poster', 'green orchid'}
+DATES = [('light rail', 'APR–AUG 2025'), ('sojourn', 'MAY–AUG 2026'), ('reels', 'OCT–NOV 2026'), ('slope', 'NOV 2026'), ('trail of crumbs', 'SEP 2026'),
+         ('son of the cheese — menu', 'OCT 2026'), ('son of the cheese — fall', 'OCT–NOV 2026'), ('new york', 'MAY 2026'), ('frostbite', 'MAY 2026'),
+         ('kompactus', 'JUNE 2026 and NOV 2026')]
+def low(x): return html.unescape(x).strip().lower()
+def shape(name, secs):
+    ds = [parse_sec(x) for x in secs]
+    if name == 'commissioned-works.html':
+        for d in ds:
+            t = low(d['title'])
+            for k, when in DATES:
+                if t.startswith(k): d['notes'] = [when] + d['notes']
+            if t.startswith('slope'):
+                for f in d['figs']: f['t'], f['d'] = 'Gig poster &amp; Instagram post', ''
+    if name == 'extras.html':
+        by = {low(d['title']): d for d in ds}
+        dr = {low(d['title']): d for d in (parse_sec(x) for x in sections(rd('drawings.html')))}
+        posters, movie, anti, orch, pack = by['posters'], by['movie & artist posters'], by['anti-design'], by['orchidaceae'], by['packaging design']
+        posters['figs'] = [f for f in posters['figs'] if low(f['t']) not in CUT] + [f for f in orch['figs'] if low(f['t']) not in CUT_ORCHID]
+        posters['notes'] = posters['notes'] + ['All personal projects — not commissioned.']
+        movie['figs'] = [f for f in movie['figs'] if low(f['t']) not in CUT]
+        # year shown when each illustration is on display (pieces not listed keep the section's range)
+        ILLUS_YEAR = {'summer sea dragon': '2025', 'getting ready': '2025'}   # the rest are 2026
+        for f in dr['orchid illustrations']['figs']: f['yr'] = '2025'
+        for f in dr['illustration']['figs']: f['yr'] = ILLUS_YEAR.get(low(f['t']), '2026')
+        tees = dr['t-shirt designs']   # tiger is 2026, the others 2025
+        for f in tees['figs']: f['yr'] = '2026' if low(f['t']).startswith('tiger') else '2025'
+        tees['notes'] = ['2025–2026'] + tees['notes'][1:]
+        illus = dr['illustration']; illus['figs'] = illus['figs'] + dr['orchid illustrations']['figs']
+        ds = [posters, movie, anti, illus, dr['t-shirt designs'], pack]
+    return ds
 idx = rd('index.html')
 def first_img(page):
     secs = sections(rd(page))
@@ -321,15 +361,15 @@ for name, title, theme, kind, num, tl, lede, pic, award, off, mq in PAGES:
         a_ = next((k for k, t in enumerate(ti) if t.lower().startswith('son of the cheese')), None)
         b_ = next((k for k, t in enumerate(ti) if t.lower().startswith('gang gang')), None)
         if a_ is not None and b_ is not None and a_ > b_: secs.insert(b_, secs.pop(a_))
-    body = hero(kind, num, tl, lede, pic, award) + marquee(mq) + '<main>' + render_sections(secs, off) + '</main>'
+    body = hero(kind, num, tl, lede, pic, award) + marquee(mq) + '<main>' + render_sections(shape(name, secs), off) + '</main>'
     write(name, shell(name, title, theme, body))
 
 # ── coding ──
 secs = sections(rd('coding.html'))
 # v2 only: the koi pond comes first (the current site's coding page is left as it is)
-KOI = '''<div class="secnum">( 01 )</div><h2>Koi Pond</h2><p class="subnote rise">2026</p><div class="demo rise"><div class="demo-slot"><button class="demo-cover" data-src="projects/koi-pond/index.html"><span>load demo</span></button></div><div class="demo-meta"><b>Koi Pond</b><span class="tags"><i>WebGL</i><i>JavaScript</i><i>Hand tracking</i></span><span class="hint">Move the cursor and the fish follows &bull; Change the fish &bull; Change the pond &bull; Turn on hand tracking</span></div><div class="demo-actions"></div><div class="code-view" id="code-koi"><pre><code></code></pre></div></div><div class="prose rise"><p><b>About This Project</b> &mdash; An interactive type study. The words &ldquo;I love you&rdquo; repeat in the shape of a swirling pond, and a fish swims through them, pushing the letters aside and carrying them along in its wake before they drift back into place.</p></div><ul class="feats rise"><li>The fish follows your cursor, or the tip of your index finger with hand tracking on</li><li>Three fish: koi, butterfly koi and goldfish</li><li>Six ponds: day, sunset, midnight, rain, autumn and torii</li><li>Letters take on colour as the fish moves them</li></ul>'''
+KOI = '''<div class="secnum">( 01 )</div><h2>Koi Pond</h2><p class="subnote rise">2026</p><div class="demo rise"><div class="demo-slot"><button class="demo-cover" data-src="projects/koi-pond/index.html"><span>load demo</span></button></div><div class="demo-meta"><b>Koi Pond</b><span class="tags"><i>WebGL</i><i>JavaScript</i><i>Hand tracking</i></span><span class="hint">Move the cursor and the fish follows &bull; Change the fish &bull; Change the pond &bull; Turn on hand tracking</span></div><div class="demo-actions"></div><div class="code-view" id="code-koi"><pre><code></code></pre></div></div><div class="prose rise"><p><b>About This Project</b> &mdash; An interactive type study. The words &ldquo;I love you&rdquo; repeat in the shape of a swirling pond, and a fish swims through them, pushing the letters aside and carrying them along in its wake before they drift back into place. The fish are based on my own drawings, then vibe coded using Claude AI. The backgrounds are photos I took in Japan.</p></div><ul class="feats rise"><li>The fish follows your cursor, or the tip of your index finger with hand tracking on</li><li>Three fish: koi, butterfly koi and goldfish</li><li>Six ponds: day, sunset, midnight, rain, autumn and torii</li><li>Letters take on colour as the fish moves them</li></ul>'''
 secs.insert(0, KOI)
-body = hero('side', '04', ['creative', 'coding'], 'Interactive experiments exploring the intersection of art and technology. Best on desktop.', 'shared/codingcover.webp') \
+body = hero('side', '03', ['creative', 'coding'], 'Interactive experiments exploring the intersection of art and technology. Best on desktop.', 'v2/media/koi-cover.jpg') \
      + marquee([('p5.js', ''), ('webgl', 'o'), ('interactive', 's'), ('canvas', ''), ('javascript', 'o')]) + '<main>' + render_sections(secs) + '</main>'
 body += '<div id="ptip" class="ptip"><div class="ptip-box"><button class="ptip-x" aria-label="Close">&times;</button><p class="mono ptip-h">tip</p><p class="ptip-b">This page only works properly on a computer &mdash; open it on a laptop to try the demos.</p></div></div>'
 write('coding.html', shell('coding.html', 'Coding', 't-lime', body))
@@ -342,7 +382,7 @@ rows = ''
 for i, (cls, nm, href) in enumerate(re.findall(r'<div class="font-preview (f-[a-z0-9]+)">.*?<h3>(.*?)</h3>\s*<a class="cta" href="([^"]*)"', t, re.S), 1):
     rows += f'''<div class="spec-row rv"><div class="name mono">( {n2(i)} )<br>{nm}</div><div class="sample" style="font-family:{fam.get(cls,'inherit')}" contenteditable="true" spellcheck="false">Meow!</div>
 <div class="set" style="font-family:{fam.get(cls,'inherit')}">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz ! ? . , : ;</div><a class="dl pill mono" href="{up(href)}" download>download ↓</a></div>'''
-body = hero('bottom', '06', ['typography'], 'Typefaces I drew by hand. Free to download and use. Click a sample to type your own.', None) + '<main><section class="sec">' + rows + '</section></main>'
+body = hero('bottom', '05', ['typography'], 'Typefaces I drew by hand. Free to download and use. Click a sample to type your own.', None) + '<main><section class="sec">' + rows + '</section></main>'
 write('fonts.html', shell('fonts.html', 'Typography', '', body, '<style>' + faces + '</style>'))
 
 # ── shop ──
@@ -358,7 +398,7 @@ def items(chunk):
         out += f'''<article class="item rv{' wide' if 'wide' in cls else ''}"><a class="mount" href="{href}" target="_blank" rel="noopener"><img loading="lazy" src="{up(im)}" alt="{esc(h)}"></a>
 <div class="foot"><b>{esc(h)}</b><span class="mono">{strip_tags(pr.group(1)) if pr else ''}</span></div><p>{strip_tags(p.group(1)) if p else ''}</p><div class="foot"><span class="mono mute">digital download</span><a class="pill mono solid" href="{href}" target="_blank" rel="noopener">buy →</a></div></article>'''
     return out
-body = hero('side', '07', ['shop'], 'Digital prints of my poster designs — download, print any size you like.', 'shop/take-me-by-the-hand.webp') \
+body = hero('side', '06', ['shop'], 'Digital prints of my poster designs — download, print any size you like.', 'shop/take-me-by-the-hand.webp') \
      + '<main><section class="sec">' + sec_top(1, 'prints', 'a$5 each') + '<div class="shopgrid">' + items(parts[0]) + '</div></section>'
 if len(parts) > 1:
     body += '<section class="sec">' + sec_top(2, 'bundles', 'save') + '<div class="shopgrid">' + items(parts[1]) + '</div></section>'
@@ -366,44 +406,26 @@ body += '</main>'
 write('shop.html', shell('shop.html', 'Shop', 't-pink', body))
 
 # ── cv ──
-body = hero('bottom', '08', ['design cv'], 'My creative journey, skills, and experience in graphic design, visual storytelling, and digital media.', None) \
+body = hero('bottom', '07', ['design cv'], 'My creative journey, skills, and experience in graphic design, visual storytelling, and digital media.', None) \
      + '<main><section class="sec"><div class="cvimg clip" data-zoom><img src="../cv/cv.webp?v=5" alt="Amelia Bobbin Design CV"></div><div class="links" style="justify-content:center;margin-top:5vh"><a class="pill mono solid" href="../cv/amelia&#x27;s-graphic-design-cv.pdf?v=5" download>download pdf ↓</a></div></section></main>'
 write('design-cv.html', shell('design-cv.html', 'Design CV', '', body))
-
-# ── web development ──
-def dcard(href, lap, ph, num, when, note, big=False):
-    return (f'<a class="draft rv{" big" if big else ""}" href="{href}"><span class="dshots"><img class="lap" loading="lazy" src="{lap}" alt="{when} on a laptop">'
-            f'<img class="ph" loading="lazy" src="{ph}" alt="{when} on a phone"></span>'
-            f'<span class="dmeta mono"><span class="mute">( {num} )</span><span>{when}</span><span class="mute">{note}</span><span class="go">↗</span></span></a>')
-OLD = [('aug-2026-redesign', 'late august 2026', 'redesign launch'), ('aug-2026', 'august 2026', 'last of the first design'), ('jun-2026', 'june 2026', ''),
-       ('apr-2026', 'april 2026', ''), ('mar-2026', 'march 2026', ''), ('oct-2025', 'october 2025', 'the first one')]
-latest = dcard('index.html', 'media/thumb-v2.webp', 'media/thumb-v2-phone.webp', '08', 'december 2026', 'this version — newest', True) \
-       + dcard('../original/index.html', '../drafts/thumbs/current.webp', '../drafts/thumbs/current-phone.webp', '07', 'september – december 2026', 'the original design', True)
-older = ''.join(dcard(f'../drafts/{sl}/index.html', f'../drafts/thumbs/{sl}.webp', f'../drafts/thumbs/{sl}-phone.webp', n2(6 - i), when, note) for i, (sl, when, note) in enumerate(OLD))
-body = hero('bottom', '09', ['web', 'development'], 'Every main version of this site, from the first one in October 2025 to today. Open any draft to browse the whole site exactly as it was.', None) \
-     + '<main><section class="sec">' + sec_top(1, 'latest', '02 versions') + f'<div class="drafts two">{latest}</div></section>' \
-     + '<section class="sec">' + sec_top(2, 'archive', '06 drafts') + f'<div class="drafts three">{older}</div></section></main>'
-write('drafts.html', shell('drafts.html', 'Web Development', 't-web', body))
 
 # ── home ──
 about = re.search(r'<section class="sec" id="about">(.*?)</section>', idx, re.S).group(1)
 aps = [re.sub(r'\s+', ' ', p).strip() for p in re.findall(r'<p>(.*?)</p>', about, re.S)]
 aps = [re.sub(r"In October I(?:'|&#39;|’|&rsquo;)ll be in Tokyo for six weeks as", 'I recently spent six weeks in Tokyo as', p) for p in aps]
-INDEX = [('extras.html', 'posters &amp; print', 'poster series, magazine, packaging', 'extras/japanese-cover.webp'),
-         ('commissioned-works.html', 'commissioned', 'campaigns, events, clients', 'tram/sojourn-poster.webp'),
-         ('drawings.html', 'illustration', 'characters, orchids, t-shirts', first_img('drawings.html')[0]['src']),
-         ('coding.html', 'creative coding', 'p5.js, webgl, hand tracking', 'shared/codingcover.webp'),
+INDEX = [('commissioned-works.html', 'commissioned', 'campaigns, events, clients', 'tram/sojourn-poster.webp'),
+         ('extras.html', 'posters &amp; print', 'posters, illustration, packaging', 'extras/japanese-cover.webp'),
+         ('coding.html', 'creative coding', 'p5.js, webgl, hand tracking', 'v2/media/koi-cover.jpg'),
          ('media.html', 'film &amp; photo', 'short film, photography prize', 'shared/shortfilm.webp'),
          ('fonts.html', 'typography', 'seven hand-drawn typefaces', 'extras/tokyo-fullscreen.webp'),
          ('shop.html', 'shop', 'digital prints from a$5', 'shop/take-me-by-the-hand.webp'),
          ('design-cv.html', 'cv', 'experience and skills', 'cv/cv.webp')]
 rows = ''.join(f'<a class="rv" href="{h}" data-img="{up(im)}"><span class="n mono">( {n2(i)} )</span><span class="t">{t}</span><span class="d mono mute">{d}</span><span class="go">↗</span></a>' for i, (h, t, d, im) in enumerate(INDEX, 1))
-CARDS = [('extras.html', 'extras/japanese-cover.webp', 'posters &amp; print', '2024–2026', 'Poster series, magazine layouts, packaging &amp; other print design work', ''),
-         ('commissioned-works.html', 'tram/sojourn-poster.webp', 'commissioned works', '2025–2026', 'Light Rail Safety Campaign (1st Place CMET 2025) &amp; more', ''),
-         ('drawings.html', 'shared/gettingready1.webp?v=4', 'illustrations', '2024–2026', 'Digital illustration, character design, t-shirt artwork &amp; personal creative work', ' tight'),
-         ('coding.html', 'shared/codingcover.webp', 'creative coding', '2025', 'Interactive p5.js from my Creative Computing H course', ''),
+CARDS = [('commissioned-works.html', 'tram/sojourn-poster.webp', 'commissioned works', '2025–2026', 'Light Rail Safety Campaign (1st Place CMET 2025) &amp; more', ''),
+         ('extras.html', 'extras/japanese-cover.webp', 'posters &amp; print', '2024–2026', 'Personal projects — posters, illustration, t-shirt artwork &amp; packaging', ''),
+         ('coding.html', 'v2/media/koi-cover.jpg', 'creative coding', '2025–2026', 'Interactive p5.js and WebGL experiments', ''),
          ('media.html', 'shared/shortfilm.webp', 'media', '2023–2025', 'Blowing Out The Candles — a short film — and award-winning photography', ''),
-         ('drafts.html', 'drafts/thumbs/cover-blocks.webp', 'web development', '2025–2026', 'Every main version of this site, from the first draft to today', ' top30'),
          ('fonts.html', 'fonts/amelia-cover.webp?v=8', 'typography', '2026', 'Typefaces I drew by hand — free to download', '')]
 cards = ''.join(f'<a class="card rv{c}" href="{h}"><img loading="lazy" src="{up(im)}" alt=""><span class="cardov"><h3>{t}</h3><span class="yr">{y}</span><p>{d}</p></span></a>' for h, im, t, y, d, c in CARDS)
 body = f'''<header class="home-hero">

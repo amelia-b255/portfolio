@@ -759,3 +759,22 @@ html{overscroll-behavior-x:none;}
 .ptip-h{color:var(--acc);margin:0 0 10px;}
 .ptip-b{font-size:19px;font-weight:500;letter-spacing:-0.02em;line-height:1.22;margin:0;}
 .ptip-x{position:absolute;top:6px;right:10px;font-size:26px;line-height:1;padding:6px;color:inherit;}
+
+/* original descriptions: in the gallery's hover caption and under the enlarged picture */
+.mosaic figure .cap,.rail figure .cap{flex-wrap:wrap;}
+.cap .cd{flex-basis:100%;font-family:var(--disp);text-transform:none;letter-spacing:-0.005em;font-size:12.5px;line-height:1.35;padding-top:4px;white-space:normal;}
+.mosaic figure .cap{right:0;display:flex;justify-content:space-between;gap:10px;}
+.lb .lbcap{position:absolute;left:0;right:0;bottom:0;z-index:2;margin:0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(0,0,0,0.82),rgba(0,0,0,0));color:#fff;font-size:14px;line-height:1.4;text-align:center;pointer-events:none;}
+.lb .lbcap b{display:block;font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;}
+/* homepage: five cards — two large, then three */
+.works-grid .card:nth-last-child(-n+2){grid-column:span 2;}
+.works-grid .card:nth-last-child(-n+2) img{aspect-ratio:3/2;}
+.works-grid .card:nth-child(-n+2){grid-column:span 3;}
+.works-grid .card:nth-child(-n+2) img{aspect-ratio:23/10;}
+@media (max-width:820px){.works-grid .card,.works-grid .card:nth-child(-n+2),.works-grid .card:nth-last-child(-n+2){grid-column:1;}.works-grid .card img,.works-grid .card:nth-child(-n+2) img,.works-grid .card:nth-last-child(-n+2) img{aspect-ratio:4/3;}}
+.hero.h-side h1 .line,.hero.h-side h1 .line > span{padding-block:0.32em;margin-block:-0.32em;}
+.hero.h-side h1,.hero.h-side h1 .line{overflow:visible;}
+.hero.h-side .meta-row .kicker{grid-column:1 / -1;white-space:normal;}
+.mosaic .cols.rowgrid figure:nth-child(n+4){grid-column:span 4;}
+@media (max-width:820px){.mosaic .cols.rowgrid figure:nth-child(n+4){grid-column:span 6;}}
+.bcards .pair figure:hover{z-index:3 !important;}
