@@ -4,7 +4,7 @@ Run from anywhere:  python3 v2/_build.py   (reads ../*.html, writes v2/*.html)""
 import re, os, html
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-V = '85'
+V = '96'
 
 def rd(n): return open(os.path.join(ROOT, n), encoding='utf-8').read()
 def strip_tags(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()
@@ -15,7 +15,7 @@ def up(p):
     return '../' + p
 def n2(i): return '%02d' % i
 
-MENU = [('index.html', 'home'), ('commissioned-works.html', 'commissioned'), ('extras.html', 'posters &amp; print'),
+MENU = [('index.html', 'home'), ('services.html', 'services'), ('commissioned-works.html', 'commissioned'), ('extras.html', 'posters &amp; print'),
         ('coding.html', 'coding'), ('media.html', 'film &amp; photo'),
         ('fonts.html', 'typography'), ('shop.html', 'shop'), ('design-cv.html', 'cv')]
 
@@ -299,6 +299,13 @@ open(os.path.join(HERE, 'about-site.js'), 'w', encoding='utf-8').write(_ab.repla
 def write(name, s):
     open(os.path.join(HERE, name), 'w', encoding='utf-8').write(s); print('wrote', name, len(s))
 
+# clients, as a moving strip (commissioned works + services)
+CLIENTS = [('gang gang cafe &amp; bar', 'canberra', ''), ('trail of crumbs', 'band — canberra', 'o'), ('slope', 'sextet — melbourne', 's'),
+           ('son of the cheese', 'clothing store — tokyo', ''), ('buy me stand', 'grilled cheese sandwich store — tokyo', 'o'),
+           ('kompactus', 'youth choir — canberra', 's'), ('canberra metro operations', 'light rail — canberra', '')]
+def clients_mq():
+    return marquee([('%s<small>%s</small>' % (n, d), c) for n, d, c in CLIENTS]).replace('class="mq"', 'class="mq mq-clients" aria-label="clients"').replace('<div class="mq', '<p class="mq-label mono">( my previous / current clients )</p><div class="mq', 1)
+
 # ── gallery pages ──
 PAGES = [
  ('commissioned-works.html', 'Commissioned Works', 't-blue', 'cover', '01', ['commissioned', 'works'], 'Campaigns, event posters and brand work made for clients.', 'v2/media/commissioned-cover.webp', '1st place — CMET competition 2025', 1,
@@ -306,7 +313,7 @@ PAGES = [
  ('extras.html', 'Posters & Print', '', 'side', '02', ['posters', '&amp; print'], 'Posters, illustration and packaging. These are all personal projects, not commissions.', 'extras/japanese-cover.webp', '', 0,
   [('posters', ''), ('print', 'o'), ('illustration', 's'), ('packaging', ''), ('anti-design', 'o')]),
  ('media.html', 'Film & Photo', 't-dark', 'cover', '04', ['film', '&amp; photo'], 'A short film and a photography prize.', ('video', 'media/hero-loop.mp4', 'media/hero-loop.jpg'), '', 1,
-  [('short film', ''), ('stills', 'o'), ('photography', 's'), ('gang gang', 'o')]),
+  [('short film', ''), ('stills', 'o'), ('reels', ''), ('photography', 's'), ('gang gang', 'o')]),
 ]
 
 # ── v2-only edits to the content (the original pages are the source and are left as they are) ──
@@ -351,6 +358,13 @@ def first_img(page):
         d = parse_sec(s)
         if d['figs']: return d['figs']
     return []
+def add_ids(h):   # give each section an id from its title, so other pages can link straight to it
+    def one(m):
+        t = re.search(r'<h[23][^>]*>(.*?)</h[23]>', m.group(0), re.S)
+        if not t: return m.group(0)
+        slug = re.sub(r'[^a-z0-9]+', '-', html.unescape(strip_tags(t.group(1))).lower()).strip('-')
+        return m.group(0).replace('<section class="sec', '<section id="%s" class="sec' % slug, 1)
+    return re.sub(r'<section class="sec.*?</section>', one, h, flags=re.S)
 for name, title, theme, kind, num, tl, lede, pic, award, off, mq in PAGES:
     t = rd(name); secs = sections(t)
     if pic is None:
@@ -361,7 +375,14 @@ for name, title, theme, kind, num, tl, lede, pic, award, off, mq in PAGES:
         a_ = next((k for k, t in enumerate(ti) if t.lower().startswith('son of the cheese')), None)
         b_ = next((k for k, t in enumerate(ti) if t.lower().startswith('gang gang')), None)
         if a_ is not None and b_ is not None and a_ > b_: secs.insert(b_, secs.pop(a_))
-    body = hero(kind, num, tl, lede, pic, award) + marquee(mq) + '<main>' + render_sections(shape(name, secs), off) + '</main>'
+    lst = list(shape(name, secs))
+    if name == 'media.html':   # the two client reels also sit here, after the film and its stills
+        rs = next((parse_sec(x) for x in sections(rd('commissioned-works.html')) if parse_sec(x)['title'].lower() == 'reels'), None)
+        if rs:
+            rs = dict(rs, title='Reels', notes=['OCT–NOV 2026'])
+            at = next((k for k, x in enumerate(lst) if (x if isinstance(x, dict) else parse_sec(x))['title'].lower().startswith('son of the cheese')), len(lst))
+            lst.insert(at, rs)
+    body = hero(kind, num, tl, lede, pic, award) + (clients_mq() if name == 'commissioned-works.html' else marquee(mq)) + '<main>' + add_ids(render_sections(lst, off)) + '</main>'
     write(name, shell(name, title, theme, body))
 
 # ── coding ──
@@ -405,6 +426,46 @@ if len(parts) > 1:
 body += '</main>'
 write('shop.html', shell('shop.html', 'Shop', 't-pink', body))
 
+# ── services (v2 only) ──
+SERVICES = [('Poster or flyer', '1 concept, print file plus social resize', '$90'),
+            ('Social media templates', '6 editable templates in your brand style', '$140'),
+            ('Reel or short video edit', 'Up to 60 seconds, captions, music', '$60'),
+            ('Logo and mini brand kit', 'Logo, colours, fonts, one-page style sheet', '$340'),
+            ('Full brand identity', 'The kit plus brand guide and templates', '$640'),
+            ('One-page website', 'Design and build, mobile-friendly', '$440')]
+BUNDLES = [('Event pack', '$210', 'Poster, matching social tiles and story, plus one reel.', '3 pieces, one price'),
+           ('Launch kit', '$540', 'Logo and mini brand kit, 6 social templates and a business card design.', '3 pieces, one price'),
+           ('Monthly social', 'from $340<small>/month</small>', '8 posts and 2 reels, every month.', 'ongoing')]
+STEPS = [('Brief', 'You tell me what you need and when you need it.'), ('Quote', 'I send a price and a timeline for the job.'),
+         ('50% deposit', 'Paid before work starts.'), ('Three rounds of revisions', 'You see the design and ask for changes, up to three times.'),
+         ('Final files', 'Sent once the balance is paid.')]
+ASKS = ['A rough idea of what you want', 'A moodboard, or a few images you like — from Pinterest, or pieces of my own work whose style you liked',
+        'Any colours you have in mind', 'The text that needs to go on it', 'Any other specifics — sizes, dates, where it will be used']
+SMALL = ['50% deposit before work starts; final files are sent on full payment.',
+         'Three revision rounds are included. Extra rounds are quoted separately.',
+         'Turnaround depends on the project — I’ll confirm a date with your quote. Rush jobs (under a week) add 25%.',
+         'Prices are negotiated per project — contact me for a quote. Quotes are in AUD, no GST.']
+EG = {'Poster or flyer': [('commissioned-works.html', 'see posters')],
+      'Social media templates': [('commissioned-works.html#slope-bar-open', 'see a poster + instagram post')],
+      'Reel or short video edit': [('media.html#reels', 'see reels')],
+      'One-page website': [('index.html', 'this website')]}
+def eg(t): return '<div class="eg mono">%s</div>' % ''.join('<a href="%s">%s →</a>' % x for x in EG[t]) if t in EG else ''
+svc = ''.join(f'<article class="svc rv"><span class="mono mute">{n2(i + 1)}</span><h3>{t}</h3><p>{d}</p>{eg(t)}<a class="pr ask mono" href="index.html#contact">contact to negotiate price →</a></article>' for i, (t, d, pr) in enumerate(SERVICES)) \
+    + '<article class="svc rv else"><span class="mono mute">07</span><h3>Anything else</h3><p>Illustration, photography, packaging, bigger sites</p><div class="eg mono"><a href="extras.html#illustration">illustration →</a><a href="media.html#gang-gang-cafe">photography →</a><a href="extras.html#packaging-design">packaging →</a></div><a class="pr ask mono" href="index.html#contact">contact to negotiate price →</a></article>'
+bun = ''.join(f'<article class="bun rv"><span class="mono mute">bundle {n2(i + 1)}</span><h3>{t}</h3><p>{d}</p><a class="pr ask mono" href="index.html#contact">contact to negotiate price →</a></article>' for i, (t, pr, d, x) in enumerate(BUNDLES))
+steps = ''.join(f'<li class="rv"><span class="mono">{n2(i + 1)}</span><b>{t}</b><p>{d}</p></li>' for i, (t, d) in enumerate(STEPS))
+cta = '<a class="pill mono solid big" href="index.html#contact">tell me about your project →</a>'
+body = hero('bottom', '08', ['services'], 'Posters, branding, social content and websites for small businesses, venues, events and creatives.', None) + clients_mq() + f'''<main>
+<div class="seework"><a class="pill mono" href="commissioned-works.html">see my commissioned works →</a><a class="pill mono" href="extras.html">see my poster styles →</a></div>
+<section class="sec">{sec_top(1, 'services', 'contact to negotiate prices')}<div class="svcgrid">{svc}</div><div class="links" style="margin-top:5vh">{cta}</div></section>
+<section class="sec">{sec_top(2, 'bundles', '3 packs')}<div class="bungrid">{bun}</div></section>
+<section class="sec">{sec_top(3, 'how it works', '5 steps')}<ol class="steps">{steps}</ol>
+  <div class="asks"><div class="rv"><span class="mono mute">what i’ll ask you for</span><p class="lede">To get started, I normally ask for:</p></div><ul class="prose rv">{''.join('<li>%s</li>' % a for a in ASKS)}</ul></div><div class="links" style="margin-top:6vh">{cta}</div></section>
+<section class="sec"><a class="shopblock rv" href="shop.html"><span class="mono mute">not ready for a commission?</span><b>pre-made digital prints → shop</b><span class="mono">from a$5 — download and print any size</span></a>
+  <div class="links" style="margin-top:14px"><a class="pill mono" href="fonts.html">free typefaces →</a></div></section>
+</main>'''
+write('services.html', shell('services.html', 'Services', '', body))
+
 # ── cv ──
 body = hero('bottom', '07', ['design cv'], 'My creative journey, skills, and experience in graphic design, visual storytelling, and digital media.', None) \
      + '<main><section class="sec"><div class="cvimg clip" data-zoom><img src="../cv/cv.webp?v=5" alt="Amelia Bobbin Design CV"></div><div class="links" style="justify-content:center;margin-top:5vh"><a class="pill mono solid" href="../cv/amelia&#x27;s-graphic-design-cv.pdf?v=5" download>download pdf ↓</a></div></section></main>'
@@ -428,6 +489,19 @@ CARDS = [('commissioned-works.html', 'tram/sojourn-poster.webp', 'commissioned w
          ('media.html', 'shared/shortfilm.webp', 'media', '2023–2025', 'Blowing Out The Candles — a short film — and award-winning photography', ''),
          ('fonts.html', 'fonts/amelia-cover.webp?v=8', 'typography', '2026', 'Typefaces I drew by hand — free to download', '')]
 cards = ''.join(f'<a class="card rv{c}" href="{h}"><img loading="lazy" src="{up(im)}" alt=""><span class="cardov"><h3>{t}</h3><span class="yr">{y}</span><p>{d}</p></span></a>' for h, im, t, y, d, c in CARDS)
+# moving strip of work, straight under the name (replaces the word strip)
+WK = [('img', 'poetry', 'extras.html', 'Poetry poster', 396),
+      ('img', 'tram', 'commissioned-works.html', 'Light rail safety campaign on a Canberra tram', 419),
+      ('img', 'sojourn', 'commissioned-works.html', 'Sojourn poster on a wall', 419),
+      ('vid', 'cheese', 'commissioned-works.html', 'Son of the Cheese launch reel', 316),
+      ('img', 'slope', 'commissioned-works.html', 'Slope gig poster', 396),
+      ('img', 'trail', 'commissioned-works.html', 'Trail of Crumbs poster', 420),
+      ('img', 'tiger', 'extras.html', 'Tiger t-shirt', 747),
+      ('vid', 'candles', 'media.html', 'Blowing Out The Candles short film', 996)]
+def wk_item(kind, n, href, alt, w, hid=''):
+    inner = ('<video muted loop autoplay playsinline preload="metadata" poster="media/wk/%s.jpg" src="media/wk/%s.mp4?v=2" width="%d" height="560" aria-label="%s"></video>' % (n, n, w, alt)) if kind == 'vid' else '<img src="media/wk/%s.webp" width="%d" height="560" alt="%s">' % (n, w, alt)
+    return '<a href="%s"%s>%s</a>' % (href, hid, inner)
+wk = '<div class="wk" aria-label="selected work"><div class="wk-t">' + ''.join(wk_item(*i) for i in WK) + ''.join(wk_item(*i, hid=' aria-hidden="true" tabindex="-1"') for i in WK) + '</div></div>'
 body = f'''<header class="home-hero">
   <canvas id="strands" aria-hidden="true"></canvas>
   <div class="top">
@@ -440,9 +514,10 @@ body = f'''<header class="home-hero">
   </div>
   <div class="name"><h1 class="giant lines"><span class="line"><span>amelia <br class="br-ph">bobbin<span class="dot">.</span></span></span></h1><span class="sidecap side mono">portfolio — vol. 02 — canberra / tokyo</span></div>
 </header>
-{marquee([('posters', ''), ('identity', 'o'), ('illustration', 's'), ('creative coding', ''), ('film', 'o'), ('typography', 's')])}
+{wk}
 <main>
 <section class="sec" id="work">{sec_top(1, 'selected works', '2023 — 2026')}<div class="works-grid">{cards}</div></section>
+<div class="svc-cta"><a class="pill mono solid big" href="services.html">my services →</a></div>
 <section class="sec" id="about"><div class="about"><div class="vt side">about<span class="acc">.</span></div>
   <div class="txt prose rv">{''.join('<p>%s</p>' % p for p in aps if 'class=' not in p[:3])}
     <div class="facts mono"><a href="https://www.vegaspr.jp/" target="_blank" rel="noopener"><span class="mute">2026</span><span>Vegas PR Group — design intern, Tokyo</span><span>↗</span></a><a href="https://www.unimelb.edu.au/" target="_blank" rel="noopener"><span class="mute">2027</span><span>University of Melbourne — Bachelor of Design</span><span>↗</span></a><a href="commissioned-works.html"><span class="mute">1st place</span><span>CMET Light Rail Safety Week — 2025</span><span>↗</span></a><div><span class="mute">tools</span><span>illustrator, photoshop, premiere pro, after effects, indesign, fresco, procreate, ai tools</span><span></span></div></div>
