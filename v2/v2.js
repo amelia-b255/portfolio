@@ -168,8 +168,8 @@ $$('[data-type]').forEach(function(el){var full=el.getAttribute('data-type'),i=0
   setTimeout(function step(){i++;el.innerHTML=full.slice(0,i).replace(/^(\d\d)/,'<b>$1</b>');if(i<full.length)setTimeout(step,55);},350);});
 
 /* scroll blur + fade on the page title, as on the current site */
-(function(){var els=$$('.hero h1,.home-hero .name,.hero .kicker,.home-hero .kicker');if(!els.length||REDUCED)return;
-  function f(){var t=Math.min(1,Math.max(0,scrollY/(innerHeight*0.55))),b=t*14;els.forEach(function(el){el.style.filter=b>1.5?'blur('+b+'px)':'';el.style.opacity=1-t;});}
+(function(){var els=$$('.hero h1,.home-hero .name,.hero .kicker,.home-hero .kicker,.hero .herostar');if(!els.length||REDUCED)return;
+  function f(){var t=Math.min(1,Math.max(0,scrollY/(innerHeight*0.95))),b=t*7;els.forEach(function(el){el.style.filter=b>0.8?'blur('+b+'px)':'';el.style.opacity=1-t;});}
   addEventListener('scroll',f,{passive:true});f();})();
 
 /* orchid vines (the current site's engine) */
@@ -328,7 +328,7 @@ if(sc&&!REDUCED){(function(){
    goes under whichever column is shorter, so any empty space is only at the bottom */
 (function(){
   var PH=matchMedia('(max-width:820px)'),U=4,GAP=8;
-  var grids=[].slice.call(document.querySelectorAll('.mosaic .cols:not(.rowgrid):not(.small)'));if(!grids.length)return;
+  var grids=[].slice.call(document.querySelectorAll('.mosaic .cols:not(.rowgrid):not(.small):not(.otherpair)'));if(!grids.length)return;
   function pack(g){
     var figs=[].slice.call(g.children).filter(function(f){return f.tagName==='FIGURE';});
     if(!PH.matches){g.classList.remove('packed');figs.forEach(function(f){f.style.gridColumn=f.style.gridRow=f.style.justifySelf=f.style.width='';});return;}
@@ -361,3 +361,53 @@ if(sc&&!REDUCED){(function(){
   setTimeout(function(){t.classList.add('on');},700);
   t.addEventListener('click',function(e){if(e.target===t||e.target.closest('.ptip-x'))t.classList.remove('on');});
 })();
+
+/* video previews: silent loop until clicked, then the full video with sound and controls */
+(function(){
+  var vps=[].slice.call(document.querySelectorAll('.vp'));
+  if(!vps.length) return;
+  function go(vp){
+    if(vp.classList.contains('on')) return;
+    var v=vp.querySelector('video');
+    vp.classList.add('on'); vp.removeAttribute('role'); vp.removeAttribute('tabindex');
+    v.loop=false; v.muted=false; v.removeAttribute('loop'); v.removeAttribute('muted'); v.removeAttribute('autoplay');
+    /* only one full video at a time: any other one that is open goes back to its preview */
+    [].forEach.call(document.querySelectorAll('.vp.on'),function(o){ if(o!==vp) back(o); });
+    if(!v.dataset.loop) v.dataset.loop=v.getAttribute('src');
+    v.controls=true; v.src=v.dataset.full; v.load();
+    var p=v.play(); if(p&&p.catch) p.catch(function(){});
+    if(!v._idle){ v._idle=true;
+      /* left paused (or finished) for 4 seconds: go back to the silent looping preview */
+      var tm=null, clr=function(){ if(tm){clearTimeout(tm);tm=null;} };
+      v.addEventListener('pause',function(){ if(!vp.classList.contains('on')||v.seeking) return; clr(); tm=setTimeout(function(){ if(v.paused&&vp.classList.contains('on')&&document.fullscreenElement!==v) back(vp); },4000); });
+      ['play','playing','seeking'].forEach(function(ev){ v.addEventListener(ev,clr); });
+    }
+  }
+  function back(vp){
+    var v=vp.querySelector('video');
+    vp.classList.remove('on'); vp.setAttribute('role','button'); vp.setAttribute('tabindex','0');
+    v.controls=false; v.muted=true; v.loop=true; v.setAttribute('muted',''); v.setAttribute('loop','');
+    v.src=v.dataset.loop; v.load();
+    var p=v.play(); if(p&&p.catch) p.catch(function(){});
+  }
+  vps.forEach(function(vp){
+    vp.addEventListener('click',function(){go(vp);});
+    vp.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();go(vp);} });
+  });
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){
+      var vp=e.target, v=vp.querySelector('video');
+      if(vp.classList.contains('on')){ if(!e.isIntersecting) v.pause(); return; }
+      if(e.isIntersecting){var p=v.play(); if(p&&p.catch) p.catch(function(){});} else v.pause();
+    });},{rootMargin:'200px'});
+    vps.forEach(function(vp){io.observe(vp);});
+  }
+})();
+
+/* phone only: the homepage work carousel blurs and fades on scroll, like the title */
+(function(){var wk=document.querySelector('.wk');if(!wk||(typeof REDUCED!=='undefined'&&REDUCED))return;
+  var mq=matchMedia('(max-width:820px)');
+  function f(){if(!mq.matches){wk.style.filter='';wk.style.opacity='';return;}
+    /* starts later than the title, and blurs more softly */
+    var t=Math.min(1,Math.max(0,(scrollY-innerHeight*0.3)/(innerHeight*0.9))),b=t*4;wk.style.filter=b>0.5?'blur('+b+'px)':'';wk.style.opacity=1-t;}
+  addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f();})();

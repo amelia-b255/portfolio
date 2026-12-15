@@ -4,7 +4,7 @@ Run from anywhere:  python3 v2/_build.py   (reads ../*.html, writes v2/*.html)""
 import re, os, html
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-V = '96'
+V = '150'
 
 def rd(n): return open(os.path.join(ROOT, n), encoding='utf-8').read()
 def strip_tags(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()
@@ -17,7 +17,7 @@ def n2(i): return '%02d' % i
 
 MENU = [('index.html', 'home'), ('services.html', 'services'), ('commissioned-works.html', 'commissioned'), ('extras.html', 'posters &amp; print'),
         ('coding.html', 'coding'), ('media.html', 'film &amp; photo'),
-        ('fonts.html', 'typography'), ('shop.html', 'shop'), ('design-cv.html', 'cv')]
+        ('fonts.html', 'typography'), ('shop.html', 'shop'), ('other.html', 'other'), ('design-cv.html', 'cv')]
 
 def shell(fname, title, theme, body, extra_head=''):
     items = ''.join('<li><a href="%s">%s</a></li>' % (h, t) for h, t in MENU)
@@ -213,12 +213,22 @@ def L_split(d, i, flip):
 POSTERS = {'shortfilm/film-poster.webp': 'media/film-cover.jpg'}
 def vposter(p): return POSTERS[p.split('?')[0]] if p.split('?')[0] in POSTERS else up(p)
 
+LOOPS = {'filmtrailer.mp4': 'media/loops/filmtrailer.mp4', 'film.mp4': 'media/loops/film.mp4', 'sonofthecheese-launch.mp4': 'media/loops/sonofthecheese-launch.mp4',
+         'buy-me-stand.mp4': 'media/loops/buy-me-stand.mp4', 'vegas-day-in-the-life.mp4': 'media/loops/vegas.mp4'}
+def vtag(src, poster, label=''):
+    # preview = short silent loop (like the media page header); a click swaps in the full video with sound and controls
+    lp = LOOPS.get(src.split('?')[0].split('/')[-1])
+    if not lp:
+        return f'<video controls preload="metadata" playsinline controlslist="nodownload" poster="{poster}"><source src="{src}" type="video/mp4"></video>'
+    return (f'<div class="vp" role="button" tabindex="0" aria-label="play {esc(label)}"><video muted loop autoplay playsinline preload="metadata" controlslist="nodownload" poster="{poster}" src="{lp}?v={V}" data-full="{src}"></video>'
+            f'<span class="vplay mono">play ▶</span></div>')
+
 def L_vids(d):
     wide = [v for v in d['vids'] if v.get('wide')]
     if wide:
         v = wide[0]
-        return f'<div class="vid rv"><video controls preload="metadata" playsinline controlslist="nodownload" poster="{vposter(v["poster"])}"><source src="{up(v["src"])}" type="video/mp4"></video><p class="cap mono">{esc(v["t"])}</p></div>'
-    return '<div class="reels rv">%s</div>' % ''.join(f'<figure><video controls preload="metadata" playsinline controlslist="nodownload" poster="{vposter(v["poster"])}"><source src="{up(v["src"])}" type="video/mp4"></video><figcaption class="cap mono" style="padding-top:8px">{esc(v["t"])}</figcaption></figure>' for v in d['vids'])
+        return f'<div class="vid rv">{vtag(up(v["src"]), vposter(v["poster"]), v["t"])}<p class="cap mono">{esc(v["t"])}</p></div>'
+    return '<div class="reels rv">%s</div>' % ''.join(f'<figure>{vtag(up(v["src"]), vposter(v["poster"]), v["t"])}<figcaption class="cap mono" style="padding-top:8px">{esc(v["t"])}</figcaption></figure>' for v in d['vids'])
 
 def L_demo(d):
     spec = ''.join(f'<div class="mono"><span class="mute">{a}</span><span>{b}</span></div>' for a, b in [('built with', ' / '.join(d['tags'])), ('how to', esc(d['hint'])), ('year', (d['notes'][0].split('—')[-1].strip() if d['notes'] else '2025'))])
@@ -296,7 +306,13 @@ _k = "'<h4>Interactions</h4>'+"
 assert _k in _ab
 open(os.path.join(HERE, 'about-site.js'), 'w', encoding='utf-8').write(_ab.replace(_k, AI_NOTE + '\n    ' + _k, 1))
 
+# heavy images are served from lighter WebP copies in media/opt (made once; map in _opt.json) — the originals are untouched
+import json as _json
+_OPT = _json.load(open(os.path.join(HERE, '_opt.json'))) if os.path.exists(os.path.join(HERE, '_opt.json')) else {}
+_OPT_RE = re.compile('|'.join(re.escape(k) for k in sorted(_OPT, key=len, reverse=True))) if _OPT else None
 def write(name, s):
+    if _OPT_RE and name.endswith('.html'):
+        s = _OPT_RE.sub(lambda m: _OPT[m.group(0)], s)
     open(os.path.join(HERE, name), 'w', encoding='utf-8').write(s); print('wrote', name, len(s))
 
 # clients, as a moving strip (commissioned works + services)
@@ -308,7 +324,7 @@ def clients_mq():
 
 # ── gallery pages ──
 PAGES = [
- ('commissioned-works.html', 'Commissioned Works', 't-blue', 'cover', '01', ['commissioned', 'works'], 'Campaigns, event posters and brand work made for clients.', 'v2/media/commissioned-cover.webp', '1st place — CMET competition 2025', 1,
+ ('commissioned-works.html', 'Commissioned Works', 't-blue', 'cover', '01', ['commissioned', 'works'], 'Campaigns, event posters and brand work made for clients.', 'v2/media/commissioned-hero.webp', '1st place — CMET competition 2025', 1,
   [('light rail', ''), ('gang gang', 'o'), ('son of the cheese', 's'), ('kompactus', ''), ('sojourn', 'o')]),
  ('extras.html', 'Posters & Print', '', 'side', '02', ['posters', '&amp; print'], 'Posters, illustration and packaging. These are all personal projects, not commissions.', 'extras/japanese-cover.webp', '', 0,
   [('posters', ''), ('print', 'o'), ('illustration', 's'), ('packaging', ''), ('anti-design', 'o')]),
@@ -348,7 +364,8 @@ def shape(name, secs):
         tees = dr['t-shirt designs']   # tiger is 2026, the others 2025
         for f in tees['figs']: f['yr'] = '2026' if low(f['t']).startswith('tiger') else '2025'
         tees['notes'] = ['2025–2026'] + tees['notes'][1:]
-        illus = dr['illustration']; illus['figs'] = illus['figs'] + dr['orchid illustrations']['figs']
+        NEW_ILLUS = [{'src': 'v2/media/illus-new-1.webp', 'full': '', 't': 'Overalls', 'd': 'Digital illustration.', 'buy': '', 'yr': '2026'}]
+        illus = dr['illustration']; illus['figs'] = NEW_ILLUS + illus['figs'] + dr['orchid illustrations']['figs']
         ds = [posters, movie, anti, illus, dr['t-shirt designs'], pack]
     return ds
 idx = rd('index.html')
@@ -358,6 +375,11 @@ def first_img(page):
         d = parse_sec(s)
         if d['figs']: return d['figs']
     return []
+import json
+SOTC_NEW = json.load(open(os.path.join(HERE, '_sotc_new.json'), encoding='utf-8'))
+SOTC_LINKS = [('web', 'https://shop.sonofthecheese.com/en/products/check-mohair-cardigan?variant=67992567513262', 'Check Mohair Cardigan'),
+              ('web', 'https://shop.sonofthecheese.com/en/products/dont-kill-my-vibe-award-jacket?variant=68073612181678', 'Don’t Kill My Vibe Award Jacket'),
+              ('web', 'https://shop.sonofthecheese.com/en/products/rose-cardigan?variant=68323865198766', 'Rose Cardigan')]
 def add_ids(h):   # give each section an id from its title, so other pages can link straight to it
     def one(m):
         t = re.search(r'<h[23][^>]*>(.*?)</h[23]>', m.group(0), re.S)
@@ -376,6 +398,13 @@ for name, title, theme, kind, num, tl, lede, pic, award, off, mq in PAGES:
         b_ = next((k for k, t in enumerate(ti) if t.lower().startswith('gang gang')), None)
         if a_ is not None and b_ is not None and a_ > b_: secs.insert(b_, secs.pop(a_))
     lst = list(shape(name, secs))
+    # v2 only: the newer Fall/Winter product photos and their shop links join the Son of the Cheese photos on both pages
+    for k_, x_ in enumerate(lst):
+        dd_ = x_ if isinstance(x_, dict) else parse_sec(x_)
+        if low(dd_['title']).startswith('son of the cheese') and 'fall' in low(dd_['title']):
+            dd_ = dict(dd_, figs=dd_['figs'] + [{'src': a, 'full': '', 't': html.escape(b), 'd': '', 'buy': '', 'yr': ''} for a, b in SOTC_NEW],
+                       links=dd_['links'] + [l for l in SOTC_LINKS if l[1] not in [h for _, h, _ in dd_['links']]])
+            lst[k_] = dd_
     if name == 'media.html':   # the two client reels also sit here, after the film and its stills
         rs = next((parse_sec(x) for x in sections(rd('commissioned-works.html')) if parse_sec(x)['title'].lower() == 'reels'), None)
         if rs:
@@ -403,7 +432,7 @@ rows = ''
 for i, (cls, nm, href) in enumerate(re.findall(r'<div class="font-preview (f-[a-z0-9]+)">.*?<h3>(.*?)</h3>\s*<a class="cta" href="([^"]*)"', t, re.S), 1):
     rows += f'''<div class="spec-row rv"><div class="name mono">( {n2(i)} )<br>{nm}</div><div class="sample" style="font-family:{fam.get(cls,'inherit')}" contenteditable="true" spellcheck="false">Meow!</div>
 <div class="set" style="font-family:{fam.get(cls,'inherit')}">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz ! ? . , : ;</div><a class="dl pill mono" href="{up(href)}" download>download ↓</a></div>'''
-body = hero('bottom', '05', ['typography'], 'Typefaces I drew by hand. Free to download and use. Click a sample to type your own.', None) + '<main><section class="sec">' + rows + '</section></main>'
+body = hero('bottom', '05', ['typography'], 'Typefaces I drew by hand. Free to download and use. Click a sample to type your own.', None).replace('<header class="hero h-bottom">', '<header class="hero h-bottom has-star"><img class="herostar" src="media/type-star.webp?v=%s" alt=""><img class="herostar top" src="media/type-star.webp?v=%s" alt="">' % (V, V), 1) + '<main><section class="sec">' + rows + '</section></main>'
 write('fonts.html', shell('fonts.html', 'Typography', '', body, '<style>' + faces + '</style>'))
 
 # ── shop ──
@@ -455,7 +484,7 @@ svc = ''.join(f'<article class="svc rv"><span class="mono mute">{n2(i + 1)}</spa
 bun = ''.join(f'<article class="bun rv"><span class="mono mute">bundle {n2(i + 1)}</span><h3>{t}</h3><p>{d}</p><a class="pr ask mono" href="index.html#contact">contact to negotiate price →</a></article>' for i, (t, pr, d, x) in enumerate(BUNDLES))
 steps = ''.join(f'<li class="rv"><span class="mono">{n2(i + 1)}</span><b>{t}</b><p>{d}</p></li>' for i, (t, d) in enumerate(STEPS))
 cta = '<a class="pill mono solid big" href="index.html#contact">tell me about your project →</a>'
-body = hero('bottom', '08', ['services'], 'Posters, branding, social content and websites for small businesses, venues, events and creatives.', None) + clients_mq() + f'''<main>
+body = hero('bottom', '08', ['services'], 'Posters, branding, social content and websites for small businesses, venues, events and creatives.', 'tram/slope-fullscreen.webp') + clients_mq() + f'''<main>
 <div class="seework"><a class="pill mono" href="commissioned-works.html">see my commissioned works →</a><a class="pill mono" href="extras.html">see my poster styles →</a></div>
 <section class="sec">{sec_top(1, 'services', 'contact to negotiate prices')}<div class="svcgrid">{svc}</div><div class="links" style="margin-top:5vh">{cta}</div></section>
 <section class="sec">{sec_top(2, 'bundles', '3 packs')}<div class="bungrid">{bun}</div></section>
@@ -466,9 +495,32 @@ body = hero('bottom', '08', ['services'], 'Posters, branding, social content and
 </main>'''
 write('services.html', shell('services.html', 'Services', '', body))
 
+# ── other (v2 only): modelling photos + music cv ──
+OTHER_FIGS = [{'src': 'v2/media/other/sotc-model-1.webp', 'full': '', 't': 'Modelling for Son of the Cheese', 'd': 'Wearing the Check Mohair Cardigan.', 'buy': '', 'yr': ''},
+              {'src': 'v2/media/other/sotc-model-2.webp', 'full': '', 't': 'Modelling for Son of the Cheese', 'd': 'From the same shoot.', 'buy': '', 'yr': ''}]
+HEAD_FIGS = [{'src': 'v2/media/other/headshot-%d.webp' % n, 'full': '', 't': 'Headshot', 'd': '', 'buy': '', 'yr': ''} for n in (1, 2, 3)]
+PERF = [('perf-1', 'Time After Time — featured ensemble'), ('perf-2', 'Bags by Clairo'), ('perf-3', 'Express Yourself rehearsal — Step into the Limelight featured artists'), ('perf-4', 'Gondwana National Choral School — Sydney')]
+for n, _ in PERF: LOOPS[n + '.mp4'] = 'media/loops/%s.mp4' % n
+STAGE_FIGS = [{'src': 'v2/media/other/stage-1.webp', 'full': '', 't': 'On stage', 'd': '', 'buy': '', 'yr': ''},
+              {'src': 'v2/media/other/stage-2.webp', 'full': '', 't': 'On stage', 'd': '', 'buy': '', 'yr': ''}]
+PRATIO = {'perf-2': '4/3'}
+def pv(k):
+    n, t = PERF[k]
+    return f'<figure class="pv" style="--ar:{PRATIO.get(n, "16/9")}">{vtag("media/other/%s.mp4" % n, "media/other/%s.jpg" % n, t)}<figcaption class="cap mono">{t}</figcaption></figure>'
+def pp(k): return '<div data-lb>%s</div>' % fig(STAGE_FIGS[k], k)
+# three columns of two, each a video or a photo, so the column heights come out close to level
+perf = ''.join(pv(k) for k in range(len(PERF)))
+body = hero('bottom', '09', ['other'], 'Things outside design — modelling and music.', 'v2/media/other/sotc-model-1.webp') + f"""<main>
+<section class="sec" id="modelling">{sec_top(1, 'photos', '05 photos')}<div class="pgrid"><p class="note rv">modelling<span class="mono mute" style="display:block;margin-top:6px">DEC 2026</span></p><span></span><div class="prose rv"><p>Promoting Son of the Cheese’s new line of clothing — <a href="https://shop.sonofthecheese.com/en/products/check-mohair-cardigan?variant=67992567513262" target="_blank" rel="noopener" style="text-decoration:underline">Check Mohair Cardigan ↗</a></p></div></div>
+  <div class="mosaic rv"><div class="cols otherpair" data-lb>{''.join(fig(f, k) for k, f in enumerate(OTHER_FIGS + HEAD_FIGS))}</div></div>
+  <div class="links" style="margin-top:4vh"><a class="pill mono solid big" href="https://www.instagram.com/p/Dg47vmdI8nq/?hl=en&amp;img_index=1" target="_blank" rel="noopener">see the son of the cheese post on instagram ↗</a></div></section>
+<section class="sec" id="music-cv">{sec_top(2, 'performance cv', '')}<ul class="cvpts rv"><li>AMEB Grade 8 Musical Theatre (2025)</li><li>Gondwana National Choirs (2024) &amp; Kompactus Youth Choir (2026)</li><li>Luminescence Children’s Choir, 2018–2025</li><li>Featured Artist soloist &amp; ensemble, Step into the Limelight, 2022–25</li></ul><div class="links"><a class="pill mono solid big" href="../cv/amelia&#x27;s-music-cv.pdf" download>download my performance cv ↓</a></div></section>
+</main>"""
+write('other.html', shell('other.html', 'Other', '', body))
+
 # ── cv ──
 body = hero('bottom', '07', ['design cv'], 'My creative journey, skills, and experience in graphic design, visual storytelling, and digital media.', None) \
-     + '<main><section class="sec"><div class="cvimg clip" data-zoom><img src="../cv/cv.webp?v=5" alt="Amelia Bobbin Design CV"></div><div class="links" style="justify-content:center;margin-top:5vh"><a class="pill mono solid" href="../cv/amelia&#x27;s-graphic-design-cv.pdf?v=5" download>download pdf ↓</a></div></section></main>'
+     + '<main><section class="sec"><div class="cvimg clip" data-zoom><img src="../cv/cv.webp?v=5" alt="Amelia Bobbin Design CV"></div><div class="links" style="justify-content:center;margin-top:5vh"><a class="pill mono solid" href="../cv/amelia&#x27;s-graphic-design-cv.pdf?v=5" download>download my performance cv ↓</a></div></section></main>'
 write('design-cv.html', shell('design-cv.html', 'Design CV', '', body))
 
 # ── home ──
@@ -487,7 +539,8 @@ CARDS = [('commissioned-works.html', 'tram/sojourn-poster.webp', 'commissioned w
          ('extras.html', 'extras/japanese-cover.webp', 'posters &amp; print', '2024–2026', 'Personal projects — posters, illustration, t-shirt artwork &amp; packaging', ''),
          ('coding.html', 'v2/media/koi-cover.jpg', 'creative coding', '2025–2026', 'Interactive p5.js and WebGL experiments', ''),
          ('media.html', 'shared/shortfilm.webp', 'media', '2023–2025', 'Blowing Out The Candles — a short film — and award-winning photography', ''),
-         ('fonts.html', 'fonts/amelia-cover.webp?v=8', 'typography', '2026', 'Typefaces I drew by hand — free to download', '')]
+         ('fonts.html', 'fonts/amelia-cover.webp?v=8', 'typography', '2026', 'Typefaces I drew by hand — free to download', ''),
+         ('other.html', 'v2/media/other/sotc-model-1.webp', 'other', '2026', 'Modelling for Son of the Cheese &amp; my performance CV', ' top30')]
 cards = ''.join(f'<a class="card rv{c}" href="{h}"><img loading="lazy" src="{up(im)}" alt=""><span class="cardov"><h3>{t}</h3><span class="yr">{y}</span><p>{d}</p></span></a>' for h, im, t, y, d, c in CARDS)
 # moving strip of work, straight under the name (replaces the word strip)
 WK = [('img', 'poetry', 'extras.html', 'Poetry poster', 396),
